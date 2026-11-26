@@ -19,6 +19,7 @@ import Footer from './sections/Footer';
 import CollectionPage from './pages/Collection';
 import DecorationsPage from './pages/DecorationsCollection';
 import AirDiffuserPage from './pages/AirDiffuserCollection';
+import ReservationPage from './pages/Reservation';
 
 interface CartItem {
   id: number;
@@ -133,6 +134,14 @@ function App() {
             element={
               <main>
                 <AirDiffuserPage onAddToCart={handleAddToCart} />
+              </main>
+            }
+          />
+          <Route
+            path="/reservation"
+            element={
+              <main>
+                <ReservationPage />
               </main>
             }
           />
