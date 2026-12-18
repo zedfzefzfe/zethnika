@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { siteConfig } from './config';
 import type { Product } from './config';
 import Navigation from './sections/Navigation';
@@ -27,6 +27,22 @@ interface CartItem {
   price: number;
   quantity: number;
   image: string;
+}
+
+// Meta Pixel: the base code in index.html counts the first page view; this counts the
+// next ones, since the site changes page without reloading.
+function PixelPageView() {
+  const { pathname } = useLocation();
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const fbq = (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq;
+    if (typeof fbq === 'function') fbq('track', 'PageView');
+  }, [pathname]);
+  return null;
 }
 
 function App() {
@@ -78,6 +94,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <PixelPageView />
       <div className="min-h-screen bg-white" lang={siteConfig.language || undefined}>
         <Navigation
           cartItems={cartItems}
