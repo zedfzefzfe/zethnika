@@ -50,9 +50,13 @@ const ATELIER = {
   nextDate: '', // ex. « Samedi 10 janvier · 15h – 18h »
   seats: 10,
   deposit: 150,
-  // CRM Supabase (même table « leads » que Create Workshop). Laisser vide = désactivé,
+  // CRM Zethnika (Supabase « zethnika-crm », séparé de Create Workshop). Vider url/anonKey = désactivé,
   // les demandes passent alors uniquement par WhatsApp.
-  crm: { url: '', anonKey: '', atelier: 'Bouquet Casa' },
+  crm: {
+    url: 'https://pbzuncwcfawoouwueyse.supabase.co',
+    anonKey: 'sb_publishable_B0E-k9f6erqDbEXn5lskhA_5BTIbxc8', // clé publique (jamais la clé service_role)
+    atelier: 'Bouquet Casa',
+  },
 };
 
 const MEDIA = {
