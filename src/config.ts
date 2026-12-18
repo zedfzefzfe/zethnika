@@ -41,6 +41,7 @@ export const navigationConfig: NavigationConfig = {
   menuLinks: [
     { label: "Accueil", href: "#hero" },
     { label: "Nos Bougies", href: "/collection" },
+    { label: "Atelier Bouquet", href: "/atelier-bouquet" },
     { label: "Notre Histoire", href: "#about" },
     { label: "Journal", href: "#blog" },
     { label: "FAQ", href: "#faq" },

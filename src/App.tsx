@@ -138,6 +138,14 @@ function App() {
             }
           />
           <Route
+            path="/atelier-bouquet"
+            element={
+              <main>
+                <ReservationPage />
+              </main>
+            }
+          />
+          <Route
             path="/reservation"
             element={
               <main>
