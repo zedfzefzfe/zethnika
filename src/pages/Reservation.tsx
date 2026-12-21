@@ -63,12 +63,10 @@ type Moment = { src: string; caption: string; shape: 'portrait' | 'landscape' };
 
 const MEDIA = {
   heroImage: '/images/atelier/hero-bougies.jpg', // photo plein écran, paysage, 2400×1400 min.
-  // Photos du fond du hero : elles alternent en fondu (la première est aussi l'image d'aperçu).
+  // Photos du fond du hero : avec plusieurs photos, elles alternent en fondu (la première est aussi l'image d'aperçu).
   // fit 'contain' : la photo reste entière à droite sur ordinateur, sur un fond flouté d'elle-même.
   heroImages: [
     { src: '/images/atelier/hero-bougies.jpg', fit: 'contain' },
-    { src: '/images/atelier/hero-mains.jpg' },
-    { src: '/images/atelier/hero-bouquet.jpg' },
   ] as HeroSlide[],
   heroVideo: '', // optionnel : vidéo muette en boucle derrière le titre (.mp4)
   presentationVideo: '', // vidéo de présentation 16:9 (.mp4)
