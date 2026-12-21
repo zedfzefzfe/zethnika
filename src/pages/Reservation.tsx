@@ -71,7 +71,7 @@ const MEDIA = {
   // Section « Moments » : carrousel qui défile tout seul, sur une seule rangée.
   // shape : 'portrait' (4:5) ou 'landscape' (4:3). Laissez src vide pour l'emplacement.
   moments: [
-    { src: '/images/atelier/cire-coulee.jpg', caption: 'La cire coulée', shape: 'portrait' },
+    { src: '/images/atelier/cire-versee.jpg', caption: 'La cire coulée', shape: 'portrait' },
     { src: '/images/atelier/bougies-moulees.jpg', caption: 'Les bougies moulées', shape: 'portrait' },
     { src: '/images/atelier/decorer-son-pot.jpg', caption: 'Décorer son pot', shape: 'portrait' },
   ] as Moment[],
