@@ -62,9 +62,14 @@ const ATELIER = {
 type Moment = { src: string; caption: string; shape: 'portrait' | 'landscape' };
 
 const MEDIA = {
-  heroImage: '/images/atelier/hero-mains.jpg', // photo plein écran, paysage, 2400×1400 min.
+  heroImage: '/images/atelier/hero-bougies.jpg', // photo plein écran, paysage, 2400×1400 min.
   // Photos du fond du hero : elles alternent en fondu (la première est aussi l'image d'aperçu).
-  heroImages: ['/images/atelier/hero-mains.jpg', '/images/atelier/hero-bouquet.jpg'],
+  // fit 'contain' : la photo reste entière à droite sur ordinateur, sur un fond flouté d'elle-même.
+  heroImages: [
+    { src: '/images/atelier/hero-bougies.jpg', fit: 'contain' },
+    { src: '/images/atelier/hero-mains.jpg' },
+    { src: '/images/atelier/hero-bouquet.jpg' },
+  ] as HeroSlide[],
   heroVideo: '', // optionnel : vidéo muette en boucle derrière le titre (.mp4)
   presentationVideo: '', // vidéo de présentation 16:9 (.mp4)
   presentationPoster: '', // image d'aperçu de la vidéo
@@ -318,7 +323,9 @@ const Media = ({ kind, src, poster, label, hint, className = '', tone = 'light',
 
 /* ─── Hero : photos qui alternent en fondu ─────────────────────────────────── */
 
-const HeroSlideshow = ({ images }: { images: string[] }) => {
+type HeroSlide = { src: string; fit?: 'cover' | 'contain' };
+
+const HeroSlideshow = ({ images }: { images: HeroSlide[] }) => {
   const [active, setActive] = useState(0);
   useEffect(() => {
     if (images.length < 2) return;
@@ -327,16 +334,23 @@ const HeroSlideshow = ({ images }: { images: string[] }) => {
   }, [images.length]);
   return (
     <>
-      {images.map((src, i) => (
-        <img
+      {images.map(({ src, fit }, i) => (
+        <div
           key={src}
-          src={src}
-          alt={i === 0 ? "Photo principale de l'atelier" : ''}
-          aria-hidden={i === 0 ? undefined : true}
-          className="absolute inset-0 w-full h-full object-cover transition-opacity duration-[1500ms] ease-in-out"
+          className="absolute inset-0 overflow-hidden transition-opacity duration-[1500ms] ease-in-out"
           style={{ opacity: i === active ? 1 : 0 }}
-          decoding="async"
-        />
+          aria-hidden={i === 0 ? undefined : true}
+        >
+          {fit === 'contain' && (
+            <img src={src} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl" decoding="async" />
+          )}
+          <img
+            src={src}
+            alt={i === 0 ? "Photo principale de l'atelier" : ''}
+            className={`absolute inset-0 w-full h-full object-cover ${fit === 'contain' ? 'md:object-contain md:object-right' : ''}`}
+            decoding="async"
+          />
+        </div>
       ))}
     </>
   );
