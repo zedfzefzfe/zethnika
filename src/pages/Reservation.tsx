@@ -62,7 +62,7 @@ const ATELIER = {
 type Moment = { src: string; caption: string; shape: 'portrait' | 'landscape' };
 
 const MEDIA = {
-  heroImage: '', // photo plein écran, paysage, 2400×1400 min.
+  heroImage: '/images/atelier/hero-mains.jpg', // photo plein écran, paysage, 2400×1400 min.
   heroVideo: '', // optionnel : vidéo muette en boucle derrière le titre (.mp4)
   presentationVideo: '', // vidéo de présentation 16:9 (.mp4)
   presentationPoster: '', // image d'aperçu de la vidéo
