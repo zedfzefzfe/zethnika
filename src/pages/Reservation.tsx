@@ -9,7 +9,6 @@ import {
   Clock,
   Coffee,
   Flower2,
-  Gift,
   Heart,
   ImageIcon,
   MapPin,
@@ -69,21 +68,12 @@ const MEDIA = {
   experienceImage: '', // photo verticale : les invitées en pleine création
   includedImage: '', // photo : la table dressée (fleurs, thé, flacons)
   gallery: ['', '', '', '', '', ''], // 6 photos de bouquets / ambiance
-  // Section « Moments » : carrousel qui défile tout seul (2 rangées en sens inverse).
+  // Section « Moments » : carrousel qui défile tout seul, sur une seule rangée.
   // shape : 'portrait' (4:5) ou 'landscape' (4:3). Laissez src vide pour l'emplacement.
   moments: [
-    { src: '', caption: 'Elles repartent avec leur bouquet', shape: 'landscape' },
-    { src: '', caption: 'La station de parfums', shape: 'portrait' },
-    { src: '', caption: 'La table dressée', shape: 'landscape' },
-    { src: '', caption: 'Les mains dans la cire', shape: 'portrait' },
-    { src: '', caption: 'Photo de groupe', shape: 'landscape' },
-    { src: '', caption: 'Un bouquet terminé', shape: 'portrait' },
-    { src: '', caption: 'Thé et fous rires', shape: 'landscape' },
-    { src: '', caption: "L'atelier avant l'arrivée", shape: 'portrait' },
-    { src: '', caption: 'Composer son bouquet', shape: 'landscape' },
-    { src: '', caption: 'Fières de leur création', shape: 'portrait' },
-    { src: '', caption: 'Le coin photo', shape: 'landscape' },
-    { src: '', caption: 'Les bouquets prêts à partir', shape: 'portrait' },
+    { src: '/images/atelier/cire-coulee.jpg', caption: 'La cire coulée', shape: 'portrait' },
+    { src: '/images/atelier/bougies-moulees.jpg', caption: 'Les bougies moulées', shape: 'portrait' },
+    { src: '/images/atelier/decorer-son-pot.jpg', caption: 'Décorer son pot', shape: 'portrait' },
   ] as Moment[],
   testimonials: [
     { video: '', poster: '', name: '' },
@@ -144,13 +134,6 @@ const INCLUS = [
   'Emballage cadeau de votre bouquet',
   'Coin photo décoré + photos envoyées après l\'atelier',
   'Une animatrice pour vous guider du début à la fin',
-];
-
-const POUR_QUI = [
-  { icon: Users, title: 'Entre amies', text: 'La sortie qui change des cafés.' },
-  { icon: Heart, title: 'Sœurs & mamans', text: 'Un moment rien qu\'à vous.' },
-  { icon: Gift, title: 'Anniversaires & EVJF', text: 'Un souvenir à emporter pour chacune.' },
-  { icon: Sparkles, title: 'Équipes', text: 'Un team-building doux et créatif.' },
 ];
 
 const FAQS = [
@@ -913,19 +896,11 @@ const Reservation = () => {
             La prochaine, ce pourrait être vous.
           </p>
         </div>
-        <div className="space-y-5">
-          <MarqueeRow
-            items={MEDIA.moments.slice(0, Math.ceil(MEDIA.moments.length / 2))}
-            h="h-[240px] md:h-[340px]"
-            duration={55}
-          />
-          <MarqueeRow
-            items={MEDIA.moments.slice(Math.ceil(MEDIA.moments.length / 2))}
-            h="h-[200px] md:h-[280px]"
-            duration={65}
-            reverse
-          />
-        </div>
+        <MarqueeRow
+          items={Array.from({ length: 3 }, () => MEDIA.moments).flat()}
+          h="h-[280px] md:h-[400px]"
+          duration={60}
+        />
         <div className="mt-14 text-center px-6">
           <BookButton />
         </div>
@@ -993,81 +968,6 @@ const Reservation = () => {
         </div>
       </section>
 
-      {/* ── Pour qui ───────────────────────────────────────────────────── */}
-      <section className="px-6 md:px-12 lg:px-[170px] py-24 md:py-32">
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <Eyebrow>Pour qui ?</Eyebrow>
-          <h2 className="font-serif mt-5" style={{ color: C.dark }}>Une sortie à partager</h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {POUR_QUI.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="p-8 text-center card-hover" style={{ background: C.light }}>
-              <span className="w-14 h-14 mx-auto mb-5 rounded-full flex items-center justify-center" style={{ background: C.white, color: C.brown }}>
-                <Icon size={22} strokeWidth={1.4} />
-              </span>
-              <h4 className="font-serif text-xl mb-2" style={{ color: C.dark }}>{title}</h4>
-              <p className="text-sm font-light" style={{ color: C.gray }}>{text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Formules ───────────────────────────────────────────────────── */}
-      <section className="px-6 md:px-12 lg:px-[170px] py-24 md:py-32" style={{ background: C.light }}>
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <Eyebrow>Formules</Eyebrow>
-          <h2 className="font-serif mt-5 mb-5" style={{ color: C.dark }}>Choisissez votre formule</h2>
-          <p className="font-light" style={{ color: C.gray }}>
-            Un bouquet tout fait coûte déjà 270 à 600 DH chez un fleuriste. Ici, vous repartez avec le vôtre et 3 heures de souvenirs.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto items-stretch">
-          {FORMULES.map((f) => {
-            const hi = Boolean(f.badge);
-            return (
-              <div
-                key={f.id}
-                className={`relative flex flex-col p-10 text-center ${hi ? 'md:-my-4 shadow-[0_25px_60px_rgba(139,109,75,0.25)]' : ''}`}
-                style={{ background: hi ? C.brown : C.white, color: hi ? C.white : C.ink }}
-              >
-                {f.badge && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 text-[10px] uppercase tracking-[0.25em]" style={{ background: C.dark, color: C.white }}>
-                    {f.badge}
-                  </span>
-                )}
-                <span className="uppercase tracking-[0.3em] text-xs" style={{ color: hi ? 'rgba(255,255,255,0.8)' : C.brown }}>
-                  {f.name}
-                </span>
-                <p className="font-serif text-6xl mt-6 mb-2" style={{ color: hi ? C.white : C.dark }}>
-                  {f.price}
-                  <span className="text-xl ml-2 font-sans font-light">{f.unit}</span>
-                </p>
-                <p className="font-light text-[15px] mb-8 flex-1" style={{ color: hi ? 'rgba(255,255,255,0.85)' : C.gray }}>
-                  {f.text}
-                </p>
-                <a
-                  href="#reserver"
-                  className="inline-flex items-center justify-center gap-2 py-4 text-xs tracking-[0.2em] uppercase transition-colors"
-                  style={hi ? { background: C.white, color: C.brown } : { border: `1px solid ${C.brown}`, color: C.brown }}
-                >
-                  Choisir {f.name}
-                </a>
-              </div>
-            );
-          })}
-        </div>
-        <div className="max-w-3xl mx-auto mt-14 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-          <div className="flex items-center justify-between gap-4 px-6 py-4" style={{ background: C.white }}>
-            <span className="font-light">Vase en verre ou flacon de parfum personnalisé</span>
-            <b className="font-medium whitespace-nowrap" style={{ color: C.brown }}>+80 à 100 DH</b>
-          </div>
-          <div className="flex items-center justify-between gap-4 px-6 py-4" style={{ background: C.white }}>
-            <span className="font-light">Carte cadeau Atelier Bouquet</span>
-            <b className="font-medium whitespace-nowrap" style={{ color: C.brown }}>400 DH</b>
-          </div>
-        </div>
-      </section>
-
       {/* ── Galerie ────────────────────────────────────────────────────── */}
       <section className="px-6 md:px-12 lg:px-[170px] py-24 md:py-32">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
@@ -1084,28 +984,6 @@ const Reservation = () => {
             <div key={i} className={`overflow-hidden ${i === 0 ? 'row-span-2 aspect-[3/4] md:aspect-auto' : 'aspect-square'}`}>
               <Media kind="image" src={src} label={`Bouquet ${i + 1}`} />
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Témoignages vidéo ──────────────────────────────────────────── */}
-      <section className="px-6 md:px-12 lg:px-[170px] py-24 md:py-32" style={{ background: C.light }}>
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <Eyebrow>Elles en parlent</Eyebrow>
-          <h2 className="font-serif mt-5" style={{ color: C.dark }}>Ce que disent nos invitées</h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {MEDIA.testimonials.map((t, i) => (
-            <figure key={i}>
-              <div className="aspect-[9/16] w-full overflow-hidden">
-                <Media kind="video" src={t.video} poster={t.poster} label={`Témoignage ${i + 1}`} hint="Vertical 9:16, 20 à 40 s" />
-              </div>
-              {t.name && (
-                <figcaption className="mt-3 text-center font-serif text-lg" style={{ color: C.dark }}>
-                  {t.name}
-                </figcaption>
-              )}
-            </figure>
           ))}
         </div>
       </section>
