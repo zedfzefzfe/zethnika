@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
   ArrowRight,
   CalendarDays,
@@ -59,6 +59,8 @@ const ATELIER = {
   },
 };
 
+type Moment = { src: string; caption: string; shape: 'portrait' | 'landscape' };
+
 const MEDIA = {
   heroImage: '', // photo plein écran, paysage, 2400×1400 min.
   heroVideo: '', // optionnel : vidéo muette en boucle derrière le titre (.mp4)
@@ -67,6 +69,22 @@ const MEDIA = {
   experienceImage: '', // photo verticale : les invitées en pleine création
   includedImage: '', // photo : la table dressée (fleurs, thé, flacons)
   gallery: ['', '', '', '', '', ''], // 6 photos de bouquets / ambiance
+  // Section « Moments » : carrousel qui défile tout seul (2 rangées en sens inverse).
+  // shape : 'portrait' (4:5) ou 'landscape' (4:3). Laissez src vide pour l'emplacement.
+  moments: [
+    { src: '', caption: 'Elles repartent avec leur bouquet', shape: 'landscape' },
+    { src: '', caption: 'La station de parfums', shape: 'portrait' },
+    { src: '', caption: 'La table dressée', shape: 'landscape' },
+    { src: '', caption: 'Les mains dans la cire', shape: 'portrait' },
+    { src: '', caption: 'Photo de groupe', shape: 'landscape' },
+    { src: '', caption: 'Un bouquet terminé', shape: 'portrait' },
+    { src: '', caption: 'Thé et fous rires', shape: 'landscape' },
+    { src: '', caption: "L'atelier avant l'arrivée", shape: 'portrait' },
+    { src: '', caption: 'Composer son bouquet', shape: 'landscape' },
+    { src: '', caption: 'Fières de leur création', shape: 'portrait' },
+    { src: '', caption: 'Le coin photo', shape: 'landscape' },
+    { src: '', caption: 'Les bouquets prêts à partir', shape: 'portrait' },
+  ] as Moment[],
   testimonials: [
     { video: '', poster: '', name: '' },
     { video: '', poster: '', name: '' },
@@ -311,6 +329,51 @@ const Media = ({ kind, src, poster, label, hint, className = '', tone = 'light',
     </div>
   );
 };
+
+/* ─── Moments : carrousel continu ─────────────────────────────────────────── */
+
+const MomentCard = ({ m, h }: { m: Moment; h: string }) => (
+  <figure
+    className={`relative shrink-0 overflow-hidden ${h} ${m.shape === 'portrait' ? 'aspect-[4/5]' : 'aspect-[4/3]'}`}
+    style={{ boxShadow: '0 20px 50px rgba(0,0,0,0.35)' }}
+  >
+    <Media kind="image" src={m.src} label={m.caption} tone="dark" />
+    {m.src && (
+      <>
+        <div
+          className="absolute inset-x-0 bottom-0 h-1/2 pointer-events-none"
+          style={{ background: 'linear-gradient(180deg, rgba(30,27,28,0) 0%, rgba(30,27,28,0.75) 100%)' }}
+        />
+        <figcaption className="absolute left-5 right-5 bottom-4 font-serif italic text-white text-lg leading-snug">
+          {m.caption}
+        </figcaption>
+      </>
+    )}
+  </figure>
+);
+
+const MarqueeRow = ({ items, h, reverse, duration }: { items: Moment[]; h: string; reverse?: boolean; duration: number }) => (
+  <div
+    className="marquee overflow-hidden motion-reduce:overflow-x-auto"
+    style={{
+      maskImage: 'linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%)',
+      WebkitMaskImage: 'linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%)',
+    }}
+  >
+    <div
+      className={`marquee-track flex w-max ${reverse ? 'marquee-reverse' : ''}`}
+      style={{ '--marquee-duration': `${duration}s` } as CSSProperties}
+    >
+      {[0, 1].map((copy) => (
+        <div key={copy} className="flex gap-5 pr-5" aria-hidden={copy === 1 || undefined}>
+          {items.map((m, i) => (
+            <MomentCard key={`${copy}-${i}`} m={m} h={h} />
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+);
 
 /* ─── Small building blocks ────────────────────────────────────────────────── */
 
@@ -833,6 +896,38 @@ const Reservation = () => {
             hint="Format 16:9, 60 à 90 secondes"
             tone="dark"
           />
+        </div>
+      </section>
+
+      {/* ── Moments (carrousel continu) ────────────────────────────────── */}
+      <section style={{ background: C.dark }} className="text-white py-24 md:py-32 overflow-hidden">
+        <div className="px-6 md:px-12 lg:px-[170px] grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-end mb-14 md:mb-16">
+          <div>
+            <Eyebrow light>Moments à l'atelier</Eyebrow>
+            <h2 className="font-serif mt-5">
+              Elles sont reparties avec <em style={{ color: C.warm }}>leur bouquet</em>
+            </h2>
+          </div>
+          <p className="font-light text-white/75 text-[17px] leading-relaxed lg:pb-2">
+            L'atelier, les parfums, les rires et les bouquets faits main de nos dernières invitées.
+            La prochaine, ce pourrait être vous.
+          </p>
+        </div>
+        <div className="space-y-5">
+          <MarqueeRow
+            items={MEDIA.moments.slice(0, Math.ceil(MEDIA.moments.length / 2))}
+            h="h-[240px] md:h-[340px]"
+            duration={55}
+          />
+          <MarqueeRow
+            items={MEDIA.moments.slice(Math.ceil(MEDIA.moments.length / 2))}
+            h="h-[200px] md:h-[280px]"
+            duration={65}
+            reverse
+          />
+        </div>
+        <div className="mt-14 text-center px-6">
+          <BookButton />
         </div>
       </section>
 
