@@ -34,6 +34,7 @@ const C = {
   brown: '#8b6d4b', // couleur principale
   warm: '#b9a79e', // accent chaud
   dark: '#423d3f', // accent sombre
+  black: '#000000', // fonds sombres
   ink: '#333333',
   gray: '#696969',
   light: '#f7f7f7',
@@ -278,7 +279,7 @@ const Media = ({ kind, src, poster, label, hint, className = '', tone = 'light',
       className={`relative w-full h-full flex flex-col overflow-hidden ${corner ? 'items-end justify-end text-right p-8 pb-6' : 'items-center justify-center text-center'} ${className}`}
       style={{
         background: dark
-          ? `linear-gradient(135deg, ${C.dark} 0%, #2f2b2c 100%)`
+          ? `linear-gradient(135deg, ${C.black} 0%, #111 100%)`
           : `linear-gradient(135deg, ${C.light} 0%, #efe9e4 100%)`,
       }}
       role="img"
@@ -798,7 +799,7 @@ const Reservation = () => {
   return (
     <div style={{ background: C.white, color: C.ink }}>
       {/* ── Hero ───────────────────────────────────────────────────────── */}
-      <section className="relative min-h-[100svh] flex items-end overflow-hidden" style={{ background: C.dark }}>
+      <section className="relative min-h-[100svh] flex items-end overflow-hidden" style={{ background: C.black }}>
         <div className="absolute inset-0">
           {MEDIA.heroVideo ? (
             <Media kind="video" src={MEDIA.heroVideo} poster={MEDIA.heroImage} label="Ambiance de l'atelier" autoPlay />
@@ -808,7 +809,7 @@ const Reservation = () => {
         </div>
         <div
           className="absolute inset-0"
-          style={{ background: 'linear-gradient(180deg, rgba(66,61,63,0.55) 0%, rgba(66,61,63,0.25) 40%, rgba(30,27,28,0.85) 100%)' }}
+          style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 40%, rgba(0,0,0,0.85) 100%)' }}
         />
         <div className="relative w-full px-6 md:px-12 lg:px-[170px] pt-[180px] pb-16 md:pb-24">
           <div className="max-w-3xl">
@@ -883,7 +884,7 @@ const Reservation = () => {
       </section>
 
       {/* ── Moments (carrousel continu) ────────────────────────────────── */}
-      <section style={{ background: "#000" }} className="text-white py-24 md:py-32 overflow-hidden">
+      <section style={{ background: C.black }} className="text-white py-24 md:py-32 overflow-hidden">
         <div className="px-6 md:px-12 lg:px-[170px] grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-end mb-14 md:mb-16">
           <div>
             <Eyebrow light>Moments à l'atelier</Eyebrow>
@@ -943,7 +944,7 @@ const Reservation = () => {
       </section>
 
       {/* ── Inclus ─────────────────────────────────────────────────────── */}
-      <section style={{ background: C.dark }} className="text-white">
+      <section style={{ background: C.black }} className="text-white">
         <div className="grid grid-cols-1 lg:grid-cols-2">
           <div className="px-6 md:px-12 lg:pl-[170px] lg:pr-20 py-24 md:py-32">
             <Eyebrow light>Tout est inclus</Eyebrow>
@@ -998,7 +999,7 @@ const Reservation = () => {
           </p>
         </div>
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 shadow-[0_30px_80px_rgba(66,61,63,0.12)]">
-          <aside className="lg:col-span-2 flex flex-col" style={{ background: C.dark, color: C.white }}>
+          <aside className="lg:col-span-2 flex flex-col" style={{ background: C.black, color: C.white }}>
             <div className="aspect-[4/3] lg:aspect-auto lg:h-64">
               <Media kind="image" src={MEDIA.bookingImage} label="Bouquet terminé" tone="dark" />
             </div>
