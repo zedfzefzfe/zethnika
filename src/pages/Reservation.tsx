@@ -63,6 +63,8 @@ type Moment = { src: string; caption: string; shape: 'portrait' | 'landscape' };
 
 const MEDIA = {
   heroImage: '/images/atelier/hero-mains.jpg', // photo plein écran, paysage, 2400×1400 min.
+  // Photos du fond du hero : elles alternent en fondu (la première est aussi l'image d'aperçu).
+  heroImages: ['/images/atelier/hero-mains.jpg', '/images/atelier/hero-bouquet.jpg'],
   heroVideo: '', // optionnel : vidéo muette en boucle derrière le titre (.mp4)
   presentationVideo: '', // vidéo de présentation 16:9 (.mp4)
   presentationPoster: '', // image d'aperçu de la vidéo
@@ -311,6 +313,32 @@ const Media = ({ kind, src, poster, label, hint, className = '', tone = 'light',
         </span>
       )}
     </div>
+  );
+};
+
+/* ─── Hero : photos qui alternent en fondu ─────────────────────────────────── */
+
+const HeroSlideshow = ({ images }: { images: string[] }) => {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    if (images.length < 2) return;
+    const id = window.setInterval(() => setActive((i) => (i + 1) % images.length), 5000);
+    return () => window.clearInterval(id);
+  }, [images.length]);
+  return (
+    <>
+      {images.map((src, i) => (
+        <img
+          key={src}
+          src={src}
+          alt={i === 0 ? "Photo principale de l'atelier" : ''}
+          aria-hidden={i === 0 ? undefined : true}
+          className="absolute inset-0 w-full h-full object-cover transition-opacity duration-[1500ms] ease-in-out"
+          style={{ opacity: i === active ? 1 : 0 }}
+          decoding="async"
+        />
+      ))}
+    </>
   );
 };
 
@@ -804,7 +832,7 @@ const Reservation = () => {
           {MEDIA.heroVideo ? (
             <Media kind="video" src={MEDIA.heroVideo} poster={MEDIA.heroImage} label="Ambiance de l'atelier" autoPlay />
           ) : (
-            <Media kind="image" src={MEDIA.heroImage} label="Photo principale de l'atelier" hint="Paysage, 2400 × 1400 px" tone="dark" corner />
+            <HeroSlideshow images={MEDIA.heroImages} />
           )}
         </div>
         <div
