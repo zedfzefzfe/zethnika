@@ -883,7 +883,7 @@ const Reservation = () => {
       </section>
 
       {/* ── Moments (carrousel continu) ────────────────────────────────── */}
-      <section style={{ background: C.dark }} className="text-white py-24 md:py-32 overflow-hidden">
+      <section style={{ background: "#000" }} className="text-white py-24 md:py-32 overflow-hidden">
         <div className="px-6 md:px-12 lg:px-[170px] grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-end mb-14 md:mb-16">
           <div>
             <Eyebrow light>Moments à l'atelier</Eyebrow>
