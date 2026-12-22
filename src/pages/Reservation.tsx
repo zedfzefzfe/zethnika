@@ -888,22 +888,27 @@ const Reservation = () => {
 
       {/* ── Video ──────────────────────────────────────────────────────── */}
       <section className="px-6 md:px-12 lg:px-[170px] pt-14 pb-24 md:py-32" style={{ background: C.light }}>
-        <div className="w-full max-w-[340px] md:max-w-[380px] mx-auto aspect-[9/16] overflow-hidden bg-black shadow-[0_30px_80px_rgba(66,61,63,0.18)]">
-          <Media
-            kind="video"
-            src={MEDIA.presentationVideo}
-            poster={MEDIA.presentationPoster}
-            label="Présentation de l'atelier"
-            hint="Format vertical 9:16"
-            tone="dark"
-          />
-        </div>
-        <div className="max-w-3xl mx-auto text-center mt-12 md:mt-14">
-          <Eyebrow>En vidéo</Eyebrow>
-          <h2 className="font-serif mt-5 mb-5" style={{ color: C.dark }}>Découvrez l'atelier</h2>
-          <p className="font-light" style={{ color: C.gray }}>
-            Quelques minutes pour sentir l'ambiance : les fleurs, les parfums, les rires et les bouquets qui repartent sous le bras.
-          </p>
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] gap-12 lg:gap-24 items-center">
+          <div className="w-full max-w-[340px] md:max-w-[380px] lg:max-w-none mx-auto aspect-[9/16] overflow-hidden bg-black shadow-[0_30px_80px_rgba(66,61,63,0.18)]">
+            <Media
+              kind="video"
+              src={MEDIA.presentationVideo}
+              poster={MEDIA.presentationPoster}
+              label="Présentation de l'atelier"
+              hint="Format vertical 9:16"
+              tone="dark"
+            />
+          </div>
+          <div className="max-w-3xl mx-auto text-center lg:max-w-xl lg:mx-0 lg:text-left">
+            <Eyebrow>En vidéo</Eyebrow>
+            <h2 className="font-serif mt-5 mb-5" style={{ color: C.dark }}>Découvrez l'atelier</h2>
+            <p className="font-light lg:text-lg leading-relaxed" style={{ color: C.gray }}>
+              Quelques minutes pour sentir l'ambiance : les fleurs, les parfums, les rires et les bouquets qui repartent sous le bras.
+            </p>
+            <div className="hidden lg:block mt-10">
+              <BookButton />
+            </div>
+          </div>
         </div>
       </section>
 
