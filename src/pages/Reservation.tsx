@@ -70,11 +70,11 @@ const MEDIA = {
   heroVideo: '', // optionnel : vidéo muette en boucle derrière le titre (.mp4)
   presentationVideo: '/videos/atelier-fabrication.mp4', // vidéo de présentation verticale 9:16 (.mp4)
   presentationPoster: '/images/atelier/video-atelier-poster.jpg', // image d'aperçu de la vidéo
-  // 3 photos de la section « Le programme »
-  programme: [
-    { src: '/images/atelier/bouquet-bougies.jpg', caption: 'Votre bouquet', alt: 'Bouquet de bougies parfumées Zethnika en forme de fleurs' },
-    { src: '/images/atelier/bougies-roses.jpg', caption: 'Vos fleurs', alt: 'Bougies en forme de roses, plusieurs couleurs' },
-    { src: '/images/atelier/parfums.jpg', caption: 'Vos parfums', alt: 'Flacons de parfums Zethnika' },
+  // 3 photos de l'atelier dans « Tout est inclus » (mobile : 1 grande + 2 petites)
+  included: [
+    { src: '/images/atelier/creer-ensemble.webp', caption: 'Créer ensemble', alt: "Participantes autour de la table pendant l'atelier bougies" },
+    { src: '/images/atelier/fondre.webp', caption: 'Fondre', alt: 'Participantes faisant fondre la cire' },
+    { src: '/images/atelier/decorer.webp', caption: 'Décorer', alt: "Décoration d'une bougie à la pince" },
   ],
   gallery: ['', '', '', '', '', ''], // 6 photos de bouquets / ambiance
   // Section « Moments » : carrousel qui défile tout seul, sur une seule rangée.
@@ -921,29 +921,12 @@ const Reservation = () => {
             <div>
               <Eyebrow>Le programme</Eyebrow>
               <h2 className="font-serif mt-4 md:mt-5 [text-wrap:balance]" style={{ color: C.dark }}>
-                Trois heures <em style={{ color: C.brown }}>rien qu'à vous</em>
+                Trois heures rien qu'à vous
               </h2>
             </div>
             <p className="font-light lg:text-lg leading-relaxed" style={{ color: C.gray }}>
               Du premier thé au bouquet fini, aucune expérience demandée.
-              <span className="hidden lg:inline"> Vous êtes guidée pas à pas, dans une ambiance détendue, entre amies.</span>
             </p>
-          </div>
-
-          {/* Mobile : 1 grande photo + 2 petites, après les étapes. Ordinateur : 3 photos égales, avant. */}
-          <div className="order-last lg:order-none grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-5 lg:gap-6">
-            {MEDIA.programme.map(({ src, caption, alt }, i) => (
-              <figure key={src} className={i === 0 ? 'col-span-2 lg:col-span-1' : ''}>
-                <img
-                  src={src}
-                  alt={alt}
-                  loading="lazy"
-                  decoding="async"
-                  className={`w-full object-cover lg:aspect-[4/5] ${i === 0 ? 'aspect-[4/3]' : 'aspect-square'}`}
-                />
-                <figcaption className="mt-2 lg:mt-3 text-[11px] lg:text-xs font-medium uppercase tracking-[0.2em]" style={{ color: C.brown }}>{caption}</figcaption>
-              </figure>
-            ))}
           </div>
 
           <ol className="grid grid-cols-1 lg:grid-cols-4 lg:gap-8">
@@ -965,35 +948,39 @@ const Reservation = () => {
               </li>
             ))}
           </ol>
-
-          <div className="hidden lg:block text-center">
-            <BookButton />
-          </div>
         </div>
       </section>
 
       {/* ── Inclus ─────────────────────────────────────────────────────── */}
-      <section style={{ background: C.black }} className="text-white px-6 md:px-12 lg:px-[170px] py-14 md:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 md:gap-10 lg:gap-24 items-center">
-          <div>
-            <Eyebrow light>Tout est inclus</Eyebrow>
-            <h2 className="font-serif mt-4 md:mt-5 [text-wrap:balance]">Vous venez les mains vides</h2>
-          </div>
-          <div>
-            <ul className="space-y-4 md:space-y-5">
-              {INCLUS.map((item) => (
-                <li key={item} className="flex items-start gap-4">
-                  <span className="mt-1 w-6 h-6 shrink-0 rounded-full flex items-center justify-center" style={{ background: C.brown }}>
-                    <Check size={13} />
-                  </span>
-                  <span className="font-light text-white/85 text-[17px]">{item}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8 md:mt-10">
-              <BookButton />
-            </div>
-          </div>
+      <section style={{ background: C.black }} className="text-white px-6 md:px-12 lg:px-[170px] py-14 md:py-24 lg:py-28">
+        <Eyebrow light>Tout est inclus</Eyebrow>
+        <h2 className="font-serif mt-4 md:mt-5 [text-wrap:balance]">Vous venez les mains vides</h2>
+        <div className="mt-8 lg:mt-14 grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-5 lg:gap-6">
+          {MEDIA.included.map(({ src, caption, alt }, i) => (
+            <figure key={src} className={i === 0 ? 'col-span-2 lg:col-span-1' : ''}>
+              <img
+                src={src}
+                alt={alt}
+                loading="lazy"
+                decoding="async"
+                className={`w-full object-cover lg:aspect-[4/5] ${i === 0 ? 'aspect-[4/3] object-[50%_60%]' : 'aspect-[4/5]'}`}
+              />
+              <figcaption className="mt-2 lg:mt-3 text-[11px] lg:text-xs font-medium uppercase tracking-[0.2em]" style={{ color: HERO_ACCENT }}>{caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <ul className="mt-9 lg:mt-14 grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-8">
+          {INCLUS.map((item) => (
+            <li key={item} className="flex items-start gap-4">
+              <span className="mt-1 w-6 h-6 shrink-0 rounded-full flex items-center justify-center" style={{ background: C.brown }}>
+                <Check size={13} />
+              </span>
+              <span className="font-light text-white/85 text-[17px]">{item}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8 md:mt-10 lg:mt-14 lg:text-center">
+          <BookButton />
         </div>
       </section>
 
