@@ -89,7 +89,13 @@ const MEDIA = {
     '/images/atelier/bouquet-zethnika-4.jpg',
     '/images/atelier/bouquet-zethnika-5.jpg',
     '/images/atelier/bouquet-zethnika-6.jpg',
-  ], // 6 bouquets Zethnika, format carré
+    '/images/atelier/galerie-table.jpg',
+    '/images/atelier/galerie-melanger.jpg',
+    '/images/atelier/galerie-peindre.jpg',
+    '/images/atelier/galerie-modeler.jpg',
+    '/images/atelier/galerie-verser.jpg',
+    '/images/atelier/galerie-groupe.jpg',
+  ],
   // Section « Moments » : carrousel qui défile tout seul, sur une seule rangée.
   // shape : 'portrait' (4:5) ou 'landscape' (4:3). Laissez src vide pour l'emplacement.
   moments: [
@@ -1126,7 +1132,7 @@ const Reservation = () => {
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-5">
           {MEDIA.gallery.map((src, i) => (
             <div key={i} className="overflow-hidden aspect-square">
-              <Media kind="image" src={src} label={`Bouquet de bougies parfumées Zethnika ${i + 1}`} />
+              <Media kind="image" src={src} label={`Atelier Zethnika ${i + 1}`} />
             </div>
           ))}
         </div>
