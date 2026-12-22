@@ -3,19 +3,18 @@ import type { CSSProperties, ReactNode } from 'react';
 import {
   ArrowRight,
   CalendarDays,
-  Camera,
   Check,
   ChevronDown,
   Coffee,
   Flower2,
-  Heart,
+  Gift,
   ImageIcon,
+  Leaf,
   MapPin,
   Music,
   Play,
   Sparkles,
   Users,
-  Wind,
 } from 'lucide-react';
 import { DEPOSIT, FAQS, PRESENTATION, SEO } from '../data/atelier';
 
@@ -123,11 +122,10 @@ const CRENEAUX = [
 ];
 
 const DEROULE = [
-  { icon: Coffee, time: '0 h 00', title: 'Accueil thé & musique', text: 'On s\'installe, on se rencontre, la playlist est lancée.' },
-  { icon: Flower2, time: '0 h 20', title: 'Démo de l\'animatrice', text: 'Choisir ses fleurs, les couleurs, les gestes pour un bouquet qui tient.' },
-  { icon: Heart, time: '0 h 45', title: 'Vous composez', text: 'Votre bouquet, votre style, avec des conseils à chaque étape.' },
-  { icon: Wind, time: '2 h 00', title: 'Station de parfums', text: 'Vous parfumez votre création avec les senteurs Zethnika.' },
-  { icon: Camera, time: '2 h 30', title: 'Emballage & coin photo', text: 'Votre bouquet est emballé, place aux photos souvenirs.' },
+  { icon: Coffee, title: 'On s\'installe', text: 'Un thé, de la musique, et on fait connaissance.' },
+  { icon: Leaf, title: 'On découvre les cires', text: 'Cire de soja, cire d\'abeille : les cires naturelles et leurs différences.' },
+  { icon: Flower2, title: 'On crée ses bougies fleurs', text: 'Plusieurs modèles de fleurs, vos couleurs, votre parfum.' },
+  { icon: Gift, title: 'On repart avec son bouquet', text: 'Fait de vos mains, prêt à emporter chez vous.' },
 ];
 
 const INCLUS = [
@@ -878,32 +876,31 @@ const Reservation = () => {
       </section>
 
       {/* ── Experience / déroulé ───────────────────────────────────────── */}
-      <section className="px-6 md:px-12 lg:px-[170px] py-24 md:py-32">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-24 items-center">
-          <div className="aspect-[4/5] w-full max-w-lg mx-auto lg:mx-0">
+      <section className="px-6 md:px-12 lg:px-[170px] py-14 md:py-32">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-24 items-center">
+          <div className={`aspect-[4/3] lg:aspect-[4/5] w-full max-w-lg mx-auto lg:mx-0 ${MEDIA.experienceImage ? '' : 'hidden lg:block'}`}>
             <Media kind="image" src={MEDIA.experienceImage} label="Les invitées en création" hint="Portrait, 1200 × 1500 px" />
           </div>
           <div>
-            <Eyebrow>L'expérience</Eyebrow>
-            <h2 className="font-serif mt-5 mb-6" style={{ color: C.dark }}>Trois heures rien qu'à vous</h2>
-            <p className="font-light mb-10" style={{ color: C.gray }}>
-              Aucune compétence demandée : vous venez pour le moment, vous repartez avec un souvenir que vous avez fait de vos mains.
+            <Eyebrow>Le programme</Eyebrow>
+            <h2 className="font-serif mt-4 mb-3 md:mt-5 md:mb-6" style={{ color: C.dark }}>Trois heures rien qu'à vous</h2>
+            <p className="font-light mb-7 md:mb-10" style={{ color: C.gray }}>
+              Du premier thé au bouquet fini, aucune expérience demandée.
             </p>
             <ol className="relative">
-              {DEROULE.map(({ icon: Icon, time, title, text }, i) => (
-                <li key={title} className="relative flex gap-6 pb-8 last:pb-0">
+              {DEROULE.map(({ icon: Icon, title, text }, i) => (
+                <li key={title} className="relative flex gap-4 md:gap-6 pb-5 md:pb-8 last:pb-0">
                   {i < DEROULE.length - 1 && (
-                    <span className="absolute left-[23px] top-12 bottom-0 w-px" style={{ background: 'rgba(139,109,75,0.25)' }} />
+                    <span className="absolute left-[19px] md:left-[23px] top-10 md:top-12 bottom-0 w-px" style={{ background: 'rgba(139,109,75,0.25)' }} />
                   )}
                   <span
-                    className="relative z-10 w-12 h-12 shrink-0 rounded-full flex items-center justify-center"
+                    className="relative z-10 w-10 h-10 md:w-12 md:h-12 shrink-0 rounded-full flex items-center justify-center"
                     style={{ background: 'rgba(139,109,75,0.1)', color: C.brown }}
                   >
                     <Icon size={20} strokeWidth={1.4} />
                   </span>
-                  <div className="pt-1">
-                    <span className="text-[11px] uppercase tracking-[0.25em]" style={{ color: C.warm }}>{time}</span>
-                    <h4 className="font-serif text-xl mt-1 mb-1" style={{ color: C.dark }}>{title}</h4>
+                  <div className="md:pt-1">
+                    <h4 className="font-serif text-lg md:text-xl mb-0.5 md:mb-1" style={{ color: C.dark }}>{title}</h4>
                     <p className="text-[15px] font-light" style={{ color: C.gray }}>{text}</p>
                   </div>
                 </li>
