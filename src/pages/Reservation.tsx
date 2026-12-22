@@ -341,7 +341,7 @@ const MomentCard = ({ m, h }: { m: Moment; h: string }) => (
           className="absolute inset-x-0 bottom-0 h-1/2 pointer-events-none"
           style={{ background: 'linear-gradient(180deg, rgba(30,27,28,0) 0%, rgba(30,27,28,0.75) 100%)' }}
         />
-        <figcaption className="absolute left-5 right-5 bottom-4 font-serif italic text-white text-lg leading-snug">
+        <figcaption className="absolute left-5 right-5 bottom-4 font-serif italic text-white text-base md:text-lg leading-snug">
           {m.caption}
         </figcaption>
       </>
@@ -876,8 +876,8 @@ const Reservation = () => {
       </section>
 
       {/* ── Moments (carrousel continu) ────────────────────────────────── */}
-      <section style={{ background: C.black }} className="text-white py-24 md:py-32 overflow-hidden">
-        <div className="px-6 md:px-12 lg:px-[170px] grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-end mb-14 md:mb-16">
+      <section style={{ background: C.black }} className="text-white py-16 md:py-32 overflow-hidden">
+        <div className="px-6 md:px-12 lg:px-[170px] grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-16 items-end mb-9 md:mb-16">
           <div>
             <Eyebrow light>Moments à l'atelier</Eyebrow>
             <h2 className="font-serif mt-5">
@@ -891,10 +891,10 @@ const Reservation = () => {
         </div>
         <MarqueeRow
           items={Array.from({ length: 3 }, () => MEDIA.moments).flat()}
-          h="h-[440px] md:h-[560px]"
+          h="h-[300px] md:h-[560px]"
           duration={60}
         />
-        <div className="mt-14 text-center px-6">
+        <div className="mt-9 md:mt-14 text-center px-6">
           <BookButton />
         </div>
       </section>
