@@ -68,7 +68,7 @@ const MEDIA = {
   presentationVideo: '/videos/atelier-fabrication.mp4', // vidéo de présentation verticale 9:16 (.mp4)
   presentationPoster: '/images/atelier/video-atelier-poster.jpg', // image d'aperçu de la vidéo
   experienceImage: '', // photo verticale : les invitées en pleine création
-  includedImage: '', // photo : la table dressée (fleurs, thé, flacons)
+  includedImage: '', // photo : la table dressée (bougies, thé, flacons)
   gallery: ['', '', '', '', '', ''], // 6 photos de bouquets / ambiance
   // Section « Moments » : carrousel qui défile tout seul, sur une seule rangée.
   // shape : 'portrait' (4:5) ou 'landscape' (4:3). Laissez src vide pour l'emplacement.
@@ -129,12 +129,10 @@ const DEROULE = [
 ];
 
 const INCLUS = [
-  'Fleurs fraîches & feuillages de saison',
-  'Station de parfums Zethnika',
+  'Cires naturelles, moules fleurs et parfums',
+  'Une animatrice qui vous guide pas à pas',
   'Thé, douceurs et musique',
-  'Emballage cadeau de votre bouquet',
-  'Coin photo décoré + photos envoyées après l\'atelier',
-  'Une animatrice pour vous guider du début à la fin',
+  'Votre bouquet emballé + vos photos souvenirs',
 ];
 
 /* ─── Helpers ──────────────────────────────────────────────────────────────── */
@@ -913,10 +911,10 @@ const Reservation = () => {
       {/* ── Inclus ─────────────────────────────────────────────────────── */}
       <section style={{ background: C.black }} className="text-white">
         <div className="grid grid-cols-1 lg:grid-cols-2">
-          <div className="px-6 md:px-12 lg:pl-[170px] lg:pr-20 pt-14 pb-20 md:py-32">
+          <div className="px-6 md:px-12 lg:pl-[170px] lg:pr-20 py-14 md:py-32">
             <Eyebrow light>Tout est inclus</Eyebrow>
-            <h2 className="font-serif mt-5 mb-10">Vous venez les mains vides</h2>
-            <ul className="space-y-5">
+            <h2 className="font-serif mt-4 mb-7 md:mt-5 md:mb-10">Vous venez les mains vides</h2>
+            <ul className="space-y-4 md:space-y-5">
               {INCLUS.map((item) => (
                 <li key={item} className="flex items-start gap-4">
                   <span className="mt-1 w-6 h-6 shrink-0 rounded-full flex items-center justify-center" style={{ background: C.brown }}>
@@ -926,12 +924,12 @@ const Reservation = () => {
                 </li>
               ))}
             </ul>
-            <div className="mt-12">
+            <div className="mt-8 md:mt-12">
               <BookButton />
             </div>
           </div>
-          <div className="order-first lg:order-none h-[360px] md:h-[480px] lg:h-auto lg:min-h-full">
-            <Media kind="image" src={MEDIA.includedImage} label="La table dressée" hint="Fleurs, thé, flacons de parfum" tone="dark" />
+          <div className={`order-first lg:order-none h-[300px] md:h-[480px] lg:h-auto lg:min-h-full ${MEDIA.includedImage ? '' : 'hidden lg:block'}`}>
+            <Media kind="image" src={MEDIA.includedImage} label="La table dressée" hint="Bougies, thé, flacons de parfum" tone="dark" />
           </div>
         </div>
       </section>
@@ -1032,7 +1030,7 @@ const Reservation = () => {
       {/* ── Final CTA ──────────────────────────────────────────────────── */}
       <section className="px-6 py-24 md:py-28 text-center" style={{ background: C.brown, color: C.white }}>
         <Music size={26} strokeWidth={1.3} className="mx-auto mb-6 opacity-80" />
-        <h2 className="font-serif mb-6">Votre prochaine sortie sent bon les fleurs</h2>
+        <h2 className="font-serif mb-6">Votre prochaine sortie sent bon la bougie parfumée</h2>
         <p className="font-light text-white/85 max-w-xl mx-auto mb-10">
           Réservez votre place, venez avec vos amies, repartez avec votre bouquet.
         </p>
