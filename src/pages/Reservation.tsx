@@ -939,7 +939,7 @@ const Reservation = () => {
         </div>
         <MarqueeRow
           items={Array.from({ length: 3 }, () => MEDIA.moments).flat()}
-          h="h-[280px] md:h-[400px]"
+          h="h-[440px] md:h-[560px]"
           duration={60}
         />
         <div className="mt-14 text-center px-6">
