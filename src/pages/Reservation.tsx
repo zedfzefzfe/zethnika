@@ -382,9 +382,15 @@ const HeroSlideshow = ({ images }: { images: HeroSlide[] }) => {
 
 /* ─── Moments : carrousel continu ─────────────────────────────────────────── */
 
-const MomentCard = ({ m, h }: { m: Moment; h: string }) => (
+const MomentCard = ({ m, h, hidden }: { m: Moment; h: string; hidden?: boolean }) => (
+  <a
+    href="#galerie"
+    aria-label={`${m.caption} : voir la galerie`}
+    tabIndex={hidden ? -1 : undefined}
+    className="block shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+  >
   <figure
-    className={`relative shrink-0 overflow-hidden ${h} ${m.shape === 'portrait' ? 'aspect-[4/5]' : 'aspect-[4/3]'}`}
+    className={`relative overflow-hidden ${h} ${m.shape === 'portrait' ? 'aspect-[4/5]' : 'aspect-[4/3]'}`}
     style={{ boxShadow: '0 20px 50px rgba(0,0,0,0.35)' }}
   >
     <Media kind="image" src={m.src} label={m.caption} tone="dark" />
@@ -400,6 +406,7 @@ const MomentCard = ({ m, h }: { m: Moment; h: string }) => (
       </>
     )}
   </figure>
+  </a>
 );
 
 const MarqueeRow = ({ items, h, reverse, duration }: { items: Moment[]; h: string; reverse?: boolean; duration: number }) => (
@@ -417,7 +424,7 @@ const MarqueeRow = ({ items, h, reverse, duration }: { items: Moment[]; h: strin
       {[0, 1].map((copy) => (
         <div key={copy} className="flex gap-5 pr-5" aria-hidden={copy === 1 || undefined}>
           {items.map((m, i) => (
-            <MomentCard key={`${copy}-${i}`} m={m} h={h} />
+            <MomentCard key={`${copy}-${i}`} m={m} h={h} hidden={copy === 1} />
           ))}
         </div>
       ))}
@@ -1096,7 +1103,7 @@ const Reservation = () => {
       </section>
 
       {/* ── Galerie ────────────────────────────────────────────────────── */}
-      <section className="px-6 md:px-12 lg:px-[170px] py-24 md:py-32">
+      <section id="galerie" className="px-6 md:px-12 lg:px-[170px] py-24 md:py-32 scroll-mt-24">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
           <div>
             <Eyebrow>Galerie</Eyebrow>
