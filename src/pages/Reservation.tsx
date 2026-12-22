@@ -71,7 +71,7 @@ const MEDIA = {
   presentationVideo: '/videos/atelier-fabrication.mp4', // vidéo de présentation verticale 9:16 (.mp4)
   presentationPoster: '/images/atelier/video-atelier-poster.jpg', // image d'aperçu de la vidéo
   experienceImage: '', // photo verticale : les invitées en pleine création
-  includedImage: '', // photo : la table dressée (bougies, thé, flacons)
+  includedImage: '/images/atelier/bouquet-bougies.jpg', // photo entre le programme et « Tout est inclus »
   gallery: ['', '', '', '', '', ''], // 6 photos de bouquets / ambiance
   // Section « Moments » : carrousel qui défile tout seul, sur une seule rangée.
   // shape : 'portrait' (4:5) ou 'landscape' (4:3). Laissez src vide pour l'emplacement.
@@ -966,7 +966,7 @@ const Reservation = () => {
             </div>
           </div>
           <div className={`order-first lg:order-none h-[300px] md:h-[480px] lg:h-auto lg:min-h-full ${MEDIA.includedImage ? '' : 'hidden lg:block'}`}>
-            <Media kind="image" src={MEDIA.includedImage} label="La table dressée" hint="Bougies, thé, flacons de parfum" tone="dark" />
+            <Media kind="image" src={MEDIA.includedImage} label="Bouquet de bougies parfumées Zethnika en forme de fleurs" hint="Bougies, thé, flacons de parfum" tone="dark" />
           </div>
         </div>
       </section>
