@@ -1,6 +1,9 @@
 // Textes de l'Atelier Bouquet, partagés entre la page (Reservation.tsx) et le HTML
 // envoyé aux moteurs de recherche et aux IA (vite.config.ts). À modifier ici seulement.
 
+// Largeurs des versions légères des photos (créées au build)
+export const IMAGE_WIDTHS = [480, 800, 1200];
+
 export const DEPOSIT = 150;
 export const PHONE = '212660226065'; // format international, chiffres seulement
 

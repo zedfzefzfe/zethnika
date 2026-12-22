@@ -1,10 +1,11 @@
 import fs from "fs"
 import path from "path"
+import sharp from "sharp"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 import { inspectAttr } from 'kimi-plugin-inspect-react'
 import type { Plugin } from "vite"
-import { FAQS, PHONE, PLACE, PRESENTATION, SEO } from "./src/data/atelier"
+import { FAQS, IMAGE_WIDTHS, PHONE, PLACE, PRESENTATION, SEO } from "./src/data/atelier"
 
 const esc = (t: string) =>
   t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
@@ -14,8 +15,32 @@ const esc = (t: string) =>
 const atelierSeo = (): Plugin => ({
   name: "atelier-seo",
   apply: "build",
-  closeBundle() {
+  async closeBundle() {
     const dist = path.resolve(__dirname, "dist")
+
+    // Versions WebP légères de toutes les photos de l'atelier (les originaux ne changent pas)
+    const photos = path.join(dist, "images/atelier")
+    const web = path.join(photos, "web")
+    fs.mkdirSync(web, { recursive: true })
+    await Promise.all(
+      fs.readdirSync(photos).filter((f) => /\.(jpe?g|png|webp)$/.test(f)).flatMap((f) =>
+        IMAGE_WIDTHS.map((width) =>
+          sharp(path.join(photos, f)).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 80 }).toFile(path.join(web, `${f}-${width}.webp`))
+        )
+      )
+    )
+
+    // Fichiers dont le haut de la page a besoin : demandés tout de suite, en parallèle
+    const assets = fs.readdirSync(path.join(dist, "assets"))
+    const asset = (re: RegExp) => assets.filter((f) => re.test(f)).map((f) => `/assets/${f}`)
+    const preload = [
+      `<link rel="preload" as="image" href="/images/atelier/hero-bougies.jpg" fetchpriority="high" />`,
+      `<link rel="preload" as="image" href="/images/logo-white.webp" />`,
+      ...asset(/^(libre-franklin-latin-wght-normal|dm-serif-display-latin-400-(normal|italic))-.*\.woff2$/).map(
+        (href) => `<link rel="preload" as="font" type="font/woff2" href="${href}" crossorigin />`
+      ),
+      ...asset(/^Reservation-.*\.js$/).map((href) => `<link rel="modulepreload" href="${href}" crossorigin />`),
+    ]
     const offer = (name: string, price: string) => ({
       "@type": "Offer", name, price, priceCurrency: "MAD", url: SEO.url,
     })
@@ -66,6 +91,7 @@ const atelierSeo = (): Plugin => ({
       ],
     }
     const head = [
+      ...preload,
       `<meta name="description" content="${esc(SEO.description)}" />`,
       `<link rel="canonical" href="${SEO.url}" />`,
       `<meta property="og:type" content="website" />`,
