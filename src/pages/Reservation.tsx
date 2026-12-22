@@ -11,12 +11,13 @@ import {
   ImageIcon,
   Leaf,
   MapPin,
+  MessageCircle,
   Music,
   Play,
   Sparkles,
   Users,
 } from 'lucide-react';
-import { DEPOSIT, FAQS, PRESENTATION, SEO } from '../data/atelier';
+import { DEPOSIT, FAQS, PHONE, PRESENTATION, SEO } from '../data/atelier';
 
 /* ════════════════════════════════════════════════════════════════════════════
    L'ATELIER BOUQUET BY ZETHNIKA · landing page (/reservation, /atelier-bouquet)
@@ -444,7 +445,7 @@ type Answers = {
   experience: string;
 };
 
-const LAST = 5;
+const LAST = 6;
 
 const BookingForm = () => {
   const [step, setStep] = useState(1);
@@ -482,9 +483,10 @@ const BookingForm = () => {
       savedPhone.current && a.phone.replace(/\D/g, '') !== savedPhone.current.replace(/\D/g, '')
         ? '\n📱 Numéro corrigé : ' + a.phone
         : '';
-    if (!finished) return `⏸ Formulaire incomplet (étape ${atStep}/${LAST})` + (parts.length ? ' · ' + parts.join(' · ') : '') + fix;
+    const exp = a.experience.trim() ? '\n✍️ Déjà fait un atelier ? ' + a.experience.trim() : '';
+    if (!finished) return `⏸ Formulaire incomplet (étape ${atStep}/${LAST})` + (parts.length ? ' · ' + parts.join(' · ') : '') + fix + exp;
     const hot = a.acompte === 'oui';
-    return (hot ? '🔥 ' : '') + parts.join(' · ') + fix + (a.experience.trim() ? '\n✍️ Déjà fait un atelier ? ' + a.experience.trim() : '');
+    return (hot ? '🔥 ' : '') + parts.join(' · ') + fix + exp;
   };
 
   const syncNotes = (a: Answers, finished: boolean, atStep: number) => {
@@ -538,11 +540,20 @@ const BookingForm = () => {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (step === 1) return next1();
-    const missing: typeof errors = {};
-    if (!v.acompte) missing.acompte = 'Choisissez une réponse.';
-    if (v.experience.trim().length < 2) missing.experience = 'Écrivez votre réponse, même un simple « non ».';
-    setErrors(missing);
-    if (Object.keys(missing).length) return;
+    if (step === 5) {
+      if (v.experience.trim().length < 2) {
+        setErrors({ experience: 'Écrivez votre réponse, même un simple « non ».' });
+        return;
+      }
+      setErrors({});
+      syncNotes(v, false, LAST);
+      return go(LAST);
+    }
+    if (step !== LAST) return;
+    if (!v.acompte) {
+      setErrors({ acompte: 'Choisissez une réponse.' });
+      return;
+    }
     if (sending) return;
     setSending(true);
     setSendError(false);
@@ -568,6 +579,19 @@ const BookingForm = () => {
     'w-full bg-white border px-5 py-4 text-base font-light focus:outline-none focus:ring-1 focus:ring-[#8b6d4b] transition-colors placeholder:text-[#696969]/70';
   const inputStyle = (bad?: string) => ({ borderColor: bad ? '#c0392b' : 'rgba(66,61,63,0.18)', color: C.ink });
 
+  const waText = [
+    "Bonjour Zethnika, je viens de remplir le formulaire pour l'atelier bougies 🕯️",
+    '',
+    `• Nom : ${v.name.trim()}`,
+    `• Téléphone : ${v.phone.trim()}`,
+    `• Ville : ${v.city.trim()}`,
+    `• Formule : ${formuleLabel(v.formule)}`,
+    `• Horaire : ${v.creneau}`,
+    `• Déjà fait un atelier : ${v.experience.trim()}`,
+    '',
+    v.acompte === 'oui' ? `Je souhaite réserver ma place avec l'acompte de ${ATELIER.deposit} DH.` : "J'aimerais plus d'informations.",
+  ].join('\n');
+
   if (done) {
     return (
       <div ref={formRef} id="booking-form" className="scroll-mt-32 text-center py-4">
@@ -578,7 +602,21 @@ const BookingForm = () => {
           Merci {v.name.split(' ')[0]} !
         </p>
         <p className="font-light" style={{ color: C.ink }}>
-          Votre demande est bien reçue. Nous vous recontactons rapidement au <bdi>{v.phone}</bdi> pour confirmer votre place 💐
+          Votre demande est bien reçue. Pour confirmer plus vite, envoyez-nous le message déjà prêt sur WhatsApp 💐
+        </p>
+        {/* data-no-pixel : pas d'événement Meta « Contact », seul « Lead » compte (formulaire envoyé) */}
+        <a
+          href={`https://wa.me/${PHONE}?text=${encodeURIComponent(waText)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-no-pixel
+          className="mt-6 inline-flex items-center justify-center gap-3 w-full py-5 text-white text-sm font-medium tracking-[0.12em] uppercase transition-opacity hover:opacity-90"
+          style={{ background: '#1f7a4d' }}
+        >
+          <MessageCircle size={18} strokeWidth={1.6} /> Envoyer sur WhatsApp
+        </a>
+        <p className="mt-4 text-sm font-light" style={{ color: C.gray }}>
+          Sinon, nous vous recontactons au <bdi>{v.phone}</bdi>.
         </p>
         {MEDIA.welcomeVideo && (
           <div className="aspect-video w-full mt-7">
@@ -692,6 +730,35 @@ const BookingForm = () => {
         {step === 5 && (
           <div>
             <Legend>
+              <label htmlFor="bk-exp">Avez-vous déjà fait un atelier bougies ou une activité créative ?</label>
+            </Legend>
+            <textarea
+              id="bk-exp"
+              rows={3}
+              placeholder="Ex. : non, c'est ma première fois / oui, un atelier poterie…"
+              value={v.experience}
+              onChange={(e) => {
+                setV({ ...v, experience: e.target.value });
+                if (errors.experience) setErrors({ ...errors, experience: undefined });
+              }}
+              className={`${inputCls} resize-none`}
+              style={inputStyle(errors.experience)}
+            />
+            {errors.experience && <p className="text-xs mt-1.5" style={{ color: '#c0392b' }}>{errors.experience}</p>}
+            <button
+              type="submit"
+              className="group w-full mt-5 inline-flex items-center justify-center gap-3 py-5 text-white text-sm tracking-[0.2em] uppercase btn-hover"
+              style={{ background: C.brown }}
+            >
+              Continuer <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+            </button>
+            <BackLink onClick={() => go(Math.max(1, step - 1))} />
+          </div>
+        )}
+
+        {step === LAST && (
+          <div>
+            <Legend>
               {v.formule === 'duo'
                 ? "L'atelier duo est à 750 DH pour deux personnes."
                 : v.formule === 'groupe'
@@ -713,28 +780,12 @@ const BookingForm = () => {
                   onClick={() => {
                     setV({ ...v, acompte: val });
                     setErrors({ ...errors, acompte: undefined });
-                    syncNotes({ ...v, acompte: val }, false, 5);
+                    syncNotes({ ...v, acompte: val }, false, LAST);
                   }}
                 />
               ))}
               {errors.acompte && <p className="text-xs" style={{ color: '#c0392b' }}>{errors.acompte}</p>}
             </div>
-            <label htmlFor="bk-exp" className="block mt-7 mb-2" style={{ color: C.dark }}>
-              Avez-vous déjà fait un atelier bougies ou une activité créative ?
-            </label>
-            <textarea
-              id="bk-exp"
-              rows={3}
-              placeholder="Ex. : non, c'est ma première fois / oui, un atelier poterie…"
-              value={v.experience}
-              onChange={(e) => {
-                setV({ ...v, experience: e.target.value });
-                if (errors.experience) setErrors({ ...errors, experience: undefined });
-              }}
-              className={`${inputCls} resize-none`}
-              style={inputStyle(errors.experience)}
-            />
-            {errors.experience && <p className="text-xs mt-1.5" style={{ color: '#c0392b' }}>{errors.experience}</p>}
             {sendError && (
               <p role="alert" className="mt-5 text-sm" style={{ color: '#c0392b' }}>
                 Votre demande n'a pas pu être envoyée. Vérifiez votre connexion et réessayez.
