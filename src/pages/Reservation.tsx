@@ -982,8 +982,8 @@ const Reservation = () => {
       </section>
 
       {/* ── Booking ────────────────────────────────────────────────────── */}
-      <section id="reserver" className="px-6 md:px-12 lg:px-[170px] py-24 md:py-32 scroll-mt-24">
-        <div className="text-center max-w-2xl mx-auto mb-14">
+      <section id="reserver" className="px-6 md:px-12 lg:px-[170px] pt-14 pb-20 md:py-32 scroll-mt-24">
+        <div className="text-center max-w-2xl mx-auto mb-8 md:mb-14">
           <Eyebrow>Réservation</Eyebrow>
           <h2 className="font-serif mt-5 mb-5" style={{ color: C.dark }}>Réservez votre place</h2>
           <p className="font-light" style={{ color: C.gray }}>
@@ -1038,7 +1038,7 @@ const Reservation = () => {
               </li>
             </ul>
           </aside>
-          <div className="lg:col-span-3 p-8 md:p-12" style={{ background: C.white }}>
+          <div className="order-first lg:order-none lg:col-span-3 px-6 py-8 md:p-12" style={{ background: C.white }}>
             <BookingForm />
           </div>
         </div>
