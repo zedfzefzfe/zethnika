@@ -938,7 +938,7 @@ const Reservation = () => {
       {/* ── Inclus ─────────────────────────────────────────────────────── */}
       <section style={{ background: C.black }} className="text-white">
         <div className="grid grid-cols-1 lg:grid-cols-2">
-          <div className="px-6 md:px-12 lg:pl-[170px] lg:pr-20 py-24 md:py-32">
+          <div className="px-6 md:px-12 lg:pl-[170px] lg:pr-20 pt-14 pb-20 md:py-32">
             <Eyebrow light>Tout est inclus</Eyebrow>
             <h2 className="font-serif mt-5 mb-10">Vous venez les mains vides</h2>
             <ul className="space-y-5">
@@ -955,7 +955,7 @@ const Reservation = () => {
               <BookButton />
             </div>
           </div>
-          <div className="min-h-[420px] lg:min-h-full">
+          <div className="order-first lg:order-none h-[360px] md:h-[480px] lg:h-auto lg:min-h-full">
             <Media kind="image" src={MEDIA.includedImage} label="La table dressée" hint="Fleurs, thé, flacons de parfum" tone="dark" />
           </div>
         </div>
