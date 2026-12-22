@@ -45,6 +45,6 @@ export const FAQS = [
   },
   {
     q: 'Peut-on offrir l\'atelier ?',
-    a: 'Oui, la carte cadeau Zethnika (400 DH) est disponible sur demande, idéale pour un anniversaire. Précisez-le simplement dans le formulaire de réservation.',
+    a: 'Oui, la carte cadeau Zethnika (400 DH) est disponible sur demande, idéale pour un anniversaire. Remplissez le formulaire et dites-le-nous quand nous vous recontactons.',
   },
 ];
