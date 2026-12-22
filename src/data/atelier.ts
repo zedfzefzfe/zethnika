@@ -4,12 +4,21 @@
 export const DEPOSIT = 150;
 export const PHONE = '212660226065'; // format international, chiffres seulement
 
+export const PLACE = {
+  name: 'Syllabus Coworking',
+  area: 'Bd Ghandi',
+  street: '16 Rue des Asphodèles, 6e étage, Bd Ghandi',
+  address: '16 Rue des Asphodèles, 6e étage, Bd Ghandi, Casablanca',
+  near: 'Près de la station de tram Ghandi et de Ghandi Mall',
+  map: 'https://maps.app.goo.gl/cqphMjwMwQ3QkiWG7',
+};
+
 export const SEO = {
   url: 'https://www.zethnika.com/atelier-bouquet',
   image: 'https://www.zethnika.com/images/atelier/hero-bougies.jpg',
   title: 'Atelier bougies parfumées à Casablanca | Zethnika',
   description:
-    'Atelier bougies à Casablanca (Maârif) : 3 heures entre amies pour apprendre à fabriquer vos bougies et créer votre bouquet de bougies parfumées. Dès 400 DH.',
+    'Atelier bougies à Casablanca (Bd Ghandi) : 3 heures entre amies pour apprendre à fabriquer vos bougies et créer votre bouquet de bougies parfumées. Dès 400 DH.',
 };
 
 export const PRESENTATION = [
@@ -21,7 +30,7 @@ export const PRESENTATION = [
 export const FAQS = [
   {
     q: "C'est quoi, l'Atelier Bouquet Zethnika ?",
-    a: "C'est un atelier bougies parfumées de 3 heures à Casablanca, dans le quartier Maârif. Vous apprenez à fabriquer vos bougies, vous choisissez vos parfums et vous composez votre propre bouquet de bougies parfumées, que vous emportez chez vous. Dès 400 DH par personne.",
+    a: "C'est un atelier bougies parfumées de 3 heures à Casablanca, le samedi, chez Syllabus Coworking (Bd Ghandi), près du tram Ghandi et de Ghandi Mall. Vous apprenez à fabriquer vos bougies, vous choisissez vos parfums et vous composez votre propre bouquet de bougies parfumées, que vous emportez chez vous. 400 DH pour 1 personne, 750 DH pour 2.",
   },
   {
     q: 'Faut-il savoir faire des bouquets ?',

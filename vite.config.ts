@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 import { inspectAttr } from 'kimi-plugin-inspect-react'
 import type { Plugin } from "vite"
-import { FAQS, PHONE, PRESENTATION, SEO } from "./src/data/atelier"
+import { FAQS, PHONE, PLACE, PRESENTATION, SEO } from "./src/data/atelier"
 
 const esc = (t: string) =>
   t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
@@ -37,11 +37,19 @@ const atelierSeo = (): Plugin => ({
             url: "https://www.zethnika.com/",
             image: SEO.image,
             telephone: `+${PHONE}`,
-            address: {
-              "@type": "PostalAddress",
-              streetAddress: "Maârif",
-              addressLocality: "Casablanca",
-              addressCountry: "MA",
+          },
+          availableChannel: {
+            "@type": "ServiceChannel",
+            serviceLocation: {
+              "@type": "Place",
+              name: PLACE.name,
+              hasMap: PLACE.map,
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: PLACE.street,
+                addressLocality: "Casablanca",
+                addressCountry: "MA",
+              },
             },
           },
           offers: [offer("Solo", "400"), offer("Duo", "750"), offer("Groupe privé", "4500")],

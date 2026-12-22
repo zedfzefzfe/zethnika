@@ -19,7 +19,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { DEPOSIT, FAQS, PHONE, PRESENTATION, SEO } from '../data/atelier';
+import { DEPOSIT, FAQS, PHONE, PLACE, PRESENTATION, SEO } from '../data/atelier';
 
 /* ════════════════════════════════════════════════════════════════════════════
    L'ATELIER BOUQUET BY ZETHNIKA · landing page (/reservation, /atelier-bouquet)
@@ -47,12 +47,10 @@ const HERO_ACCENT = '#f3d9c0';
 
 const ATELIER = {
   city: 'Casablanca',
-  place: 'Maârif · Casablanca',
-  // Horaire de l'atelier : à changer ici (ex. '19h' / '22h') quand le premier est complet.
-  start: '13h',
-  end: '16h',
+  place: PLACE,
+  day: 'samedi',
   // Laisser vide tant que la date n'est pas fixée.
-  nextDate: '', // ex. « Samedi 10 janvier · 13h – 16h »
+  nextDate: '', // ex. « Samedi 10 janvier »
   seats: 10,
   deposit: DEPOSIT, // à modifier dans src/data/atelier.ts
   // CRM Zethnika (Supabase « zethnika-crm », séparé de Create Workshop). Le formulaire est le seul
@@ -139,8 +137,8 @@ const FORMULES = [
 
 // [valeur enregistrée dans le CRM, texte affiché]
 const DISPO = [
-  [`Disponible à ${ATELIER.start}`, 'Oui, je suis disponible'],
-  [`Pas disponible à ${ATELIER.start}`, 'Non, pas à cette heure-là'],
+  [`Disponible le ${ATELIER.day}`, 'Oui, je suis disponible'],
+  [`Pas disponible le ${ATELIER.day}`, `Non, pas le ${ATELIER.day}`],
 ] as const;
 
 const DEROULE = [
@@ -655,7 +653,7 @@ const BookingForm = () => {
     `• Téléphone : ${v.phone.trim()}`,
     `• Ville : ${v.city.trim()}`,
     `• Formule : ${formuleLabel(v.formule)}`,
-    `• Horaire : ${v.creneau}`,
+    `• Jour : ${v.creneau}`,
     `• Déjà fait un atelier : ${v.experience.trim()}`,
     '',
     v.acompte === 'oui' ? `Je souhaite réserver ma place avec l'acompte de ${ATELIER.deposit} DH.` : `J'aimerais plus d'informations.${v.question.trim() ? ' Ma question : ' + v.question.trim() : ''}`,
@@ -764,7 +762,7 @@ const BookingForm = () => {
 
         {step === 3 && (
           <div>
-            <Legend>L'atelier a lieu de {ATELIER.start} à {ATELIER.end}.<br />Êtes-vous disponible ?</Legend>
+            <Legend>L'atelier a lieu le week-end, le {ATELIER.day}.<br />Êtes-vous disponible ?</Legend>
             {ATELIER.nextDate && (
               <p className="text-sm font-light -mt-3 mb-5" style={{ color: C.gray }}>
                 Prochain atelier : {ATELIER.nextDate}
@@ -782,12 +780,21 @@ const BookingForm = () => {
         {step === 4 && (
           <div>
             <Legend>
-              {v.formule === 'duo'
-                ? "L'atelier duo est à 750 DH pour deux personnes."
-                : v.formule === 'groupe'
-                  ? "L'atelier privé est à 4 500 DH pour le groupe."
-                  : "L'atelier est à 400 DH par personne."}
+              {v.formule === 'groupe' ? "L'atelier privé est à 4 500 DH pour le groupe." : "Le prix de l'atelier"}
             </Legend>
+            {v.formule !== 'groupe' && (
+              <ul className="-mt-2 mb-7 border-y divide-y divide-[#8b6d4b]/20 border-[#8b6d4b]/20" style={{ color: C.dark }}>
+                {[
+                  ['1 personne', '400 DH'],
+                  ['2 personnes', '750 DH'],
+                ].map(([who, price]) => (
+                  <li key={who} className="flex items-baseline justify-between py-3">
+                    <span>{who}</span>
+                    <b className="font-serif font-normal text-xl">{price}</b>
+                  </li>
+                ))}
+              </ul>
+            )}
             <p className="font-light -mt-3 mb-6" style={{ color: C.gray }}>
               Tout est inclus. Un acompte de {ATELIER.deposit} DH (virement ou CashPlus) confirme votre place, le reste se règle le jour J.
             </p>
@@ -984,7 +991,15 @@ const Reservation = () => {
             <p className="text-white text-[17px] md:text-xl font-normal leading-relaxed max-w-xl">
               3 heures entre amies, tout est fourni. Vous fabriquez vos bougies en forme de fleurs et vous repartez avec votre bouquet.
             </p>
-            <div ref={heroCta} className="mt-8 md:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4">
+            <ul className="mt-5 space-y-2 text-white text-[15px] md:text-lg">
+              <li className="flex items-center gap-3">
+                <CalendarDays size={18} strokeWidth={1.6} className="shrink-0" style={{ color: HERO_ACCENT }} /> {ATELIER.nextDate || 'Week-end · samedi'}
+              </li>
+              <li className="flex items-center gap-3">
+                <MapPin size={18} strokeWidth={1.6} className="shrink-0" style={{ color: HERO_ACCENT }} /> {ATELIER.place.name}, {ATELIER.place.area}
+              </li>
+            </ul>
+            <div ref={heroCta} className="mt-7 md:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4">
               <BookButton className="!px-6 sm:!px-10 !font-medium">Réserver · dès 400 DH</BookButton>
               <a
                 href="#video"
@@ -1150,21 +1165,26 @@ const Reservation = () => {
                 <CalendarDays size={20} strokeWidth={1.4} style={{ color: C.warm }} className="shrink-0 mt-0.5" />
                 <div>
                   <b className="block font-medium text-sm uppercase tracking-[0.15em] mb-1">Quand</b>
-                  <span className="font-light text-white/80">{ATELIER.nextDate || `De ${ATELIER.start} à ${ATELIER.end} · date confirmée avec vous`}</span>
+                  <span className="font-light text-white/80">{ATELIER.nextDate || 'Le week-end, samedi'}</span>
                 </div>
               </li>
               <li className="flex gap-4">
                 <MapPin size={20} strokeWidth={1.4} style={{ color: C.warm }} className="shrink-0 mt-0.5" />
                 <div>
                   <b className="block font-medium text-sm uppercase tracking-[0.15em] mb-1">Lieu</b>
-                  <span className="font-light text-white/80">{ATELIER.place}</span>
+                  <span className="block font-light text-white/80">{ATELIER.place.name}</span>
+                  <span className="block font-light text-white/80">{ATELIER.place.address}</span>
+                  <small className="block font-light text-white/60 mt-1">{ATELIER.place.near}</small>
+                  <a href={ATELIER.place.map} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-sm underline underline-offset-4" style={{ color: HERO_ACCENT }}>
+                    Voir sur la carte
+                  </a>
                 </div>
               </li>
               <li className="flex gap-4">
                 <Sparkles size={20} strokeWidth={1.4} style={{ color: C.warm }} className="shrink-0 mt-0.5" />
                 <div>
                   <b className="block font-medium text-sm uppercase tracking-[0.15em] mb-1">Prix</b>
-                  <span className="font-light text-white/80">400 DH solo · 750 DH duo, tout inclus</span>
+                  <span className="font-light text-white/80">1 personne : 400 DH<br />2 personnes : 750 DH</span>
                   <small className="block font-light text-white/55 mt-1">
                     Acompte de {ATELIER.deposit} DH pour confirmer, le reste le jour J
                   </small>
