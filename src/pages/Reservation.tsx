@@ -69,8 +69,8 @@ const MEDIA = {
     { src: '/images/atelier/hero-bougies.jpg', fit: 'contain' },
   ] as HeroSlide[],
   heroVideo: '', // optionnel : vidéo muette en boucle derrière le titre (.mp4)
-  presentationVideo: '', // vidéo de présentation 16:9 (.mp4)
-  presentationPoster: '', // image d'aperçu de la vidéo
+  presentationVideo: '/videos/atelier-fabrication.mp4', // vidéo de présentation verticale 9:16 (.mp4)
+  presentationPoster: '/images/atelier/video-atelier-poster.jpg', // image d'aperçu de la vidéo
   experienceImage: '', // photo verticale : les invitées en pleine création
   includedImage: '', // photo : la table dressée (fleurs, thé, flacons)
   gallery: ['', '', '', '', '', ''], // 6 photos de bouquets / ambiance
@@ -911,13 +911,13 @@ const Reservation = () => {
             Quelques minutes pour sentir l'ambiance : les fleurs, les parfums, les rires et les bouquets qui repartent sous le bras.
           </p>
         </div>
-        <div className="max-w-5xl mx-auto aspect-video shadow-[0_30px_80px_rgba(66,61,63,0.18)]">
+        <div className="w-full max-w-[340px] md:max-w-[380px] mx-auto aspect-[9/16] overflow-hidden bg-black shadow-[0_30px_80px_rgba(66,61,63,0.18)]">
           <Media
             kind="video"
             src={MEDIA.presentationVideo}
             poster={MEDIA.presentationPoster}
             label="Présentation de l'atelier"
-            hint="Format 16:9, 60 à 90 secondes"
+            hint="Format vertical 9:16"
             tone="dark"
           />
         </div>
