@@ -441,7 +441,7 @@ type Answers = {
   creneau: string;
   contact: string;
   acompte: string;
-  occasion: string;
+  experience: string;
 };
 
 const LAST = 5;
@@ -456,7 +456,7 @@ const BookingForm = () => {
     creneau: '',
     contact: '',
     acompte: '',
-    occasion: '',
+    experience: '',
   });
   const [errors, setErrors] = useState<Partial<Record<keyof Answers, string>>>({});
   const [done, setDone] = useState(false);
@@ -484,7 +484,7 @@ const BookingForm = () => {
         : '';
     if (!finished) return `⏸ Formulaire incomplet (étape ${atStep}/${LAST})` + (parts.length ? ' · ' + parts.join(' · ') : '') + fix;
     const hot = a.acompte === 'oui';
-    return (hot ? '🔥 ' : '') + parts.join(' · ') + fix + (a.occasion ? '\n✍️ ' + a.occasion : '');
+    return (hot ? '🔥 ' : '') + parts.join(' · ') + fix + (a.experience.trim() ? '\n✍️ Déjà fait un atelier ? ' + a.experience.trim() : '');
   };
 
   const syncNotes = (a: Answers, finished: boolean, atStep: number) => {
@@ -538,10 +538,11 @@ const BookingForm = () => {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (step === 1) return next1();
-    if (!v.acompte) {
-      setErrors({ acompte: 'Choisissez une réponse.' });
-      return;
-    }
+    const missing: typeof errors = {};
+    if (!v.acompte) missing.acompte = 'Choisissez une réponse.';
+    if (v.experience.trim().length < 2) missing.experience = 'Écrivez votre réponse, même un simple « non ».';
+    setErrors(missing);
+    if (Object.keys(missing).length) return;
     if (sending) return;
     setSending(true);
     setSendError(false);
@@ -691,8 +692,15 @@ const BookingForm = () => {
         {step === 5 && (
           <div>
             <Legend>
-              Votre place est confirmée avec un acompte de {ATELIER.deposit} DH (virement ou CashPlus). Ça vous convient ?
+              {v.formule === 'duo'
+                ? "L'atelier duo est à 750 DH pour deux personnes."
+                : v.formule === 'groupe'
+                  ? "L'atelier privé est à 4 500 DH pour le groupe."
+                  : "L'atelier est à 400 DH par personne."}
             </Legend>
+            <p className="font-light -mt-3 mb-6" style={{ color: C.gray }}>
+              Tout est inclus. Un acompte de {ATELIER.deposit} DH (virement ou CashPlus) confirme votre place, le reste se règle le jour J.
+            </p>
             <div className="space-y-3">
               {[
                 ['oui', 'Oui, je veux réserver ma place'],
@@ -704,25 +712,29 @@ const BookingForm = () => {
                   label={label}
                   onClick={() => {
                     setV({ ...v, acompte: val });
-                    setErrors({});
+                    setErrors({ ...errors, acompte: undefined });
                     syncNotes({ ...v, acompte: val }, false, 5);
                   }}
                 />
               ))}
               {errors.acompte && <p className="text-xs" style={{ color: '#c0392b' }}>{errors.acompte}</p>}
             </div>
-            <label htmlFor="bk-occ" className="block mt-7 mb-2 text-sm" style={{ color: C.dark }}>
-              Une occasion à fêter ? (optionnel)
+            <label htmlFor="bk-exp" className="block mt-7 mb-2" style={{ color: C.dark }}>
+              Avez-vous déjà fait un atelier bougies ou une activité créative ?
             </label>
             <textarea
-              id="bk-occ"
+              id="bk-exp"
               rows={3}
-              placeholder="Ex. : anniversaire de ma sœur, on vient à 3…"
-              value={v.occasion}
-              onChange={(e) => setV({ ...v, occasion: e.target.value })}
+              placeholder="Ex. : non, c'est ma première fois / oui, un atelier poterie…"
+              value={v.experience}
+              onChange={(e) => {
+                setV({ ...v, experience: e.target.value });
+                if (errors.experience) setErrors({ ...errors, experience: undefined });
+              }}
               className={`${inputCls} resize-none`}
-              style={inputStyle()}
+              style={inputStyle(errors.experience)}
             />
+            {errors.experience && <p className="text-xs mt-1.5" style={{ color: '#c0392b' }}>{errors.experience}</p>}
             {sendError && (
               <p role="alert" className="mt-5 text-sm" style={{ color: '#c0392b' }}>
                 Votre demande n'a pas pu être envoyée. Vérifiez votre connexion et réessayez.
