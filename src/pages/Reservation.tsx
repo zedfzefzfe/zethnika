@@ -1117,7 +1117,7 @@ const Reservation = () => {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
           <div>
             <Eyebrow>Galerie</Eyebrow>
-            <h2 className="font-serif mt-5" style={{ color: C.dark }}>Des idées pour votre bouquet</h2>
+            <h2 className="font-serif mt-5" style={{ color: C.dark }}>L'ambiance de l'atelier</h2>
           </div>
           <a href="https://instagram.com/zethnika" target="_blank" rel="noopener noreferrer" className="text-sm tracking-[0.15em] uppercase link-hover" style={{ color: C.brown }}>
             Plus sur Instagram →
