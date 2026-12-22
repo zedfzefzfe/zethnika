@@ -71,7 +71,12 @@ const MEDIA = {
   presentationVideo: '/videos/atelier-fabrication.mp4', // vidéo de présentation verticale 9:16 (.mp4)
   presentationPoster: '/images/atelier/video-atelier-poster.jpg', // image d'aperçu de la vidéo
   experienceImage: '', // photo verticale : les invitées en pleine création
-  includedImage: '/images/atelier/bouquet-bougies.jpg', // photo entre le programme et « Tout est inclus »
+  // 1 grande photo + 2 petites, entre le programme et « Tout est inclus »
+  included: [
+    { src: '/images/atelier/bouquet-bougies.jpg', caption: 'Votre bouquet', alt: 'Bouquet de bougies parfumées Zethnika en forme de fleurs' },
+    { src: '/images/atelier/bougies-roses.jpg', caption: 'Vos fleurs', alt: 'Bougies en forme de roses, plusieurs couleurs' },
+    { src: '/images/atelier/parfums.jpg', caption: 'Vos parfums', alt: 'Flacons de parfums Zethnika' },
+  ],
   gallery: ['', '', '', '', '', ''], // 6 photos de bouquets / ambiance
   // Section « Moments » : carrousel qui défile tout seul, sur une seule rangée.
   // shape : 'portrait' (4:5) ou 'landscape' (4:3). Laissez src vide pour l'emplacement.
@@ -948,7 +953,7 @@ const Reservation = () => {
       {/* ── Inclus ─────────────────────────────────────────────────────── */}
       <section style={{ background: C.black }} className="text-white">
         <div className="grid grid-cols-1 lg:grid-cols-2">
-          <div className="px-6 md:px-12 lg:pl-[170px] lg:pr-20 py-14 md:py-32">
+          <div className="px-6 md:px-12 lg:pl-[170px] lg:pr-20 py-14 md:py-24 lg:self-center">
             <Eyebrow light>Tout est inclus</Eyebrow>
             <h2 className="font-serif mt-4 mb-7 md:mt-5 md:mb-10">Vous venez les mains vides</h2>
             <ul className="space-y-4 md:space-y-5">
@@ -965,8 +970,19 @@ const Reservation = () => {
               <BookButton />
             </div>
           </div>
-          <div className={`order-first lg:order-none h-[300px] md:h-[480px] lg:h-auto lg:min-h-full ${MEDIA.includedImage ? '' : 'hidden lg:block'}`}>
-            <Media kind="image" src={MEDIA.includedImage} label="Bouquet de bougies parfumées Zethnika en forme de fleurs" hint="Bougies, thé, flacons de parfum" tone="dark" />
+          <div className="order-first lg:order-none grid grid-cols-2 gap-x-3 gap-y-5 content-center px-6 pt-10 md:px-12 lg:pl-0 lg:pr-[170px] lg:py-24">
+            {MEDIA.included.map(({ src, caption, alt }, i) => (
+              <figure key={src} className={i === 0 ? 'col-span-2' : ''}>
+                <img
+                  src={src}
+                  alt={alt}
+                  loading="lazy"
+                  decoding="async"
+                  className={`w-full object-cover ${i === 0 ? 'aspect-[4/3] lg:aspect-[16/10]' : 'aspect-square lg:aspect-[4/3]'}`}
+                />
+                <figcaption className="mt-2 text-[11px] uppercase tracking-[0.2em]" style={{ color: HERO_ACCENT }}>{caption}</figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </section>
