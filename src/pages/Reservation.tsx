@@ -16,6 +16,8 @@ import {
   Play,
   Sparkles,
   Users,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { DEPOSIT, FAQS, PHONE, PRESENTATION, SEO } from '../data/atelier';
 
@@ -289,6 +291,56 @@ const Media = ({ kind, src, poster, label, hint, className = '', tone = 'light',
           {hint}
         </span>
       )}
+    </div>
+  );
+};
+
+/* ─── Vidéo muette en boucle, avec un petit bouton son ───────────────────────── */
+
+const AmbientVideo = ({ src, poster, label }: { src: string; poster: string; label: string }) => {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [soundOn, setSoundOn] = useState(false);
+
+  // Lecture seulement quand la vidéo est à l'écran (économise les données mobiles)
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    video.muted = true;
+    const obs = new IntersectionObserver(
+      ([en]) => {
+        if (en.isIntersecting) video.play().catch(() => undefined);
+        else video.pause();
+      },
+      { threshold: 0.25 }
+    );
+    obs.observe(video);
+    return () => obs.disconnect();
+  }, []);
+
+  const toggleSound = () => {
+    const video = ref.current;
+    if (!video) return;
+    const on = video.muted;
+    video.muted = !on;
+    if (on) {
+      video.currentTime = 0;
+      video.play().catch(() => undefined);
+    }
+    setSoundOn(on);
+  };
+
+  return (
+    <div className="relative w-full h-full">
+      <video ref={ref} className="w-full h-full object-cover" src={src} poster={poster} aria-label={label} muted loop playsInline preload="metadata" />
+      <button
+        type="button"
+        onClick={toggleSound}
+        aria-label={soundOn ? 'Couper le son' : 'Activer le son'}
+        className="absolute bottom-4 right-4 h-11 px-4 rounded-full inline-flex items-center gap-2 text-white text-sm bg-black/60 hover:bg-black/75 transition-colors"
+      >
+        {soundOn ? <Volume2 size={18} strokeWidth={1.6} /> : <VolumeX size={18} strokeWidth={1.6} />}
+        {!soundOn && 'Activer le son'}
+      </button>
     </div>
   );
 };
@@ -594,7 +646,7 @@ const BookingForm = () => {
 
   if (done) {
     return (
-      <div ref={formRef} id="booking-form" className="scroll-mt-32 text-center py-4">
+      <div ref={formRef} id="booking-form" className="scroll-mt-8 text-center py-4">
         <div className="w-14 h-14 mx-auto mb-5 rounded-full flex items-center justify-center" style={{ background: 'rgba(139,109,75,0.1)', color: C.brown }}>
           <Flower2 size={26} strokeWidth={1.4} />
         </div>
@@ -628,7 +680,7 @@ const BookingForm = () => {
   }
 
   return (
-    <div ref={formRef} id="booking-form" className="scroll-mt-32">
+    <div ref={formRef} id="booking-form" className="scroll-mt-8">
       <div className="flex items-center gap-4 mb-8 text-xs uppercase tracking-[0.2em]" style={{ color: C.gray }}>
         <span className="whitespace-nowrap">
           Étape <b style={{ color: C.brown }}>{step}</b> / {LAST}
@@ -929,17 +981,10 @@ const Reservation = () => {
       </section>
 
       {/* ── Video ──────────────────────────────────────────────────────── */}
-      <section id="video" className="px-6 md:px-12 lg:px-[170px] pt-14 pb-24 md:py-32 scroll-mt-24 md:scroll-mt-0" style={{ background: C.light }}>
+      <section id="video" className="px-6 md:px-12 lg:px-[170px] pt-14 pb-24 md:py-32" style={{ background: C.light }}>
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] gap-12 lg:gap-24 items-center">
           <div className="w-full max-w-[340px] md:max-w-[380px] lg:max-w-none mx-auto aspect-[9/16] overflow-hidden bg-black shadow-[0_30px_80px_rgba(66,61,63,0.18)]">
-            <Media
-              kind="video"
-              src={MEDIA.presentationVideo}
-              poster={MEDIA.presentationPoster}
-              label="Présentation de l'atelier"
-              hint="Format vertical 9:16"
-              tone="dark"
-            />
+            <AmbientVideo src={MEDIA.presentationVideo} poster={MEDIA.presentationPoster} label="Présentation de l'atelier" />
           </div>
           <div className="max-w-3xl mx-auto text-center lg:max-w-xl lg:mx-0 lg:text-left">
             <Eyebrow>En vidéo</Eyebrow>

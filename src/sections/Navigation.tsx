@@ -76,7 +76,7 @@ const Navigation = ({ cartItems, onRemoveFromCart, onUpdateQuantity, onCheckout 
 
   const navigate = useNavigate();
 
-  // Page de vente de l'atelier : ni panier ni menu, le logo remonte en haut de la page
+  // Page de vente de l'atelier : ni panier ni menu, et le header disparaît dès qu'on descend
   const isLanding = /^\/(atelier-bouquet|reservation)\/?$/.test(useLocation().pathname);
 
   const scrollToSection = (href: string) => {
@@ -109,8 +109,9 @@ const Navigation = ({ cartItems, onRemoveFromCart, onUpdateQuantity, onCheckout 
     <>
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled ? 'bg-white shadow-sm' : 'bg-transparent'
-        }`}
+          isScrolled && !isLanding ? 'bg-white shadow-sm' : 'bg-transparent'
+        } ${isLanding && isScrolled ? '-translate-y-full opacity-0 pointer-events-none' : ''}`}
+        inert={isLanding && isScrolled}
       >
         {/* even taller navbar for a grander logo */}
         <div className="flex items-center justify-between h-[120px] px-6 md:px-12 lg:px-[170px]">
