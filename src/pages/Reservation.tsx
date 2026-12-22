@@ -1024,12 +1024,11 @@ const Reservation = () => {
           <div>
             <Eyebrow light>Moments à l'atelier</Eyebrow>
             <h2 className="font-serif mt-5">
-              Elles sont reparties avec <em style={{ color: C.warm }}>leur bouquet</em>
+              Repartez avec <em style={{ color: C.warm }}>votre bouquet</em>
             </h2>
           </div>
           <p className="font-light text-white/75 text-[17px] leading-relaxed lg:pb-2">
-            L'atelier, les parfums, les rires et les bouquets faits main de nos dernières invitées.
-            La prochaine, ce pourrait être vous.
+            Des parfums, des rires et un bouquet de bougies fait de vos mains.
           </p>
         </div>
         <MarqueeRow
