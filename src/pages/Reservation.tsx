@@ -78,9 +78,9 @@ const MEDIA = {
   presentationPoster: '/images/atelier/video-atelier-poster.jpg', // image d'aperçu de la vidéo
   // 3 photos de l'atelier dans « Tout est inclus » (mobile : 1 grande + 2 petites)
   included: [
-    { src: '/images/atelier/creer-ensemble.webp', caption: 'Créer ensemble', alt: "Participantes autour de la table pendant l'atelier bougies" },
-    { src: '/images/atelier/fondre.webp', caption: 'Fondre', alt: 'Participantes faisant fondre la cire' },
-    { src: '/images/atelier/decorer.webp', caption: 'Décorer', alt: "Décoration d'une bougie à la pince" },
+    { src: '/images/atelier/creer-ensemble.jpg', caption: 'Créer ensemble', alt: "Mains qui façonnent des bougies fleurs" },
+    { src: '/images/atelier/fondre.jpg', caption: 'Fondre', alt: 'Cire versée dans un pot' },
+    { src: '/images/atelier/decorer.jpg', caption: 'Décorer', alt: 'Bouquet de bougies fleurs en cours de décoration' },
   ],
   gallery: [
     '/images/atelier/bouquet-zethnika-1.jpg',
