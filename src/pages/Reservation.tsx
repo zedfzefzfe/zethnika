@@ -396,12 +396,12 @@ const HeroSlideshow = ({ images }: { images: HeroSlide[] }) => {
           aria-hidden={i === 0 ? undefined : true}
         >
           {fit === 'contain' && (
-            <img src={src} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl" decoding="async" />
+            <img src={src} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl lg:hidden" decoding="async" />
           )}
           <img
             src={src}
             alt={i === 0 ? "Photo principale de l'atelier" : ''}
-            className={`absolute inset-0 w-full h-full object-cover ${fit === 'contain' ? 'md:object-contain md:object-right' : ''}`}
+            className={`absolute inset-0 w-full h-full object-cover ${fit === 'contain' ? 'md:object-contain md:object-right lg:object-cover lg:object-center lg:left-auto lg:right-0 lg:w-[max(38%,min(46%,calc(100%-860px)))]' : ''}`}
             decoding="async"
             fetchPriority={i === 0 ? 'high' : 'low'}
           />
@@ -1018,8 +1018,13 @@ const Reservation = () => {
           className="absolute inset-0 md:hidden"
           style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.1) 22%, rgba(0,0,0,0.72) 50%, rgba(0,0,0,0.94) 100%)' }}
         />
+        {/* Ordinateur : fond sombre à gauche, photo à droite qui se fond dans le noir */}
         <div
-          className="absolute inset-0 hidden md:block"
+          className="absolute inset-y-0 right-0 hidden lg:block lg:w-[max(38%,min(46%,calc(100%-860px)))]"
+          style={{ background: `linear-gradient(90deg, ${C.black} 0%, rgba(0,0,0,0.78) 12%, rgba(0,0,0,0.4) 28%, rgba(0,0,0,0.12) 48%, rgba(0,0,0,0) 65%)` }}
+        />
+        <div
+          className="absolute inset-0 hidden md:block lg:hidden"
           style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.1) 100%), linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0) 30%)' }}
         />
         <div className="relative w-full px-6 md:px-12 lg:px-[170px] pt-[140px] pb-10 md:pt-[180px] md:pb-24">
