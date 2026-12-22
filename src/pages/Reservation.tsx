@@ -80,7 +80,7 @@ const MEDIA = {
   included: [
     { src: '/images/atelier/creer-ensemble.jpg', caption: 'Créer ensemble', alt: "Mains qui façonnent des bougies fleurs" },
     { src: '/images/atelier/fondre.jpg', caption: 'Fondre', alt: 'Cire versée dans un pot' },
-    { src: '/images/atelier/decorer.jpg', caption: 'Décorer', alt: 'Bouquet de bougies fleurs en cours de décoration' },
+    { src: '/images/atelier/decorer-v2.jpg', caption: 'Décorer', alt: 'Bouquet de bougies fleurs en cours de décoration' },
   ],
   gallery: [
     '/images/atelier/bouquet-zethnika-1.jpg',
