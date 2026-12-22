@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState, useCallback, useEffect, useRef } from 'react';
+import type { ComponentType } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { siteConfig } from './config';
 import type { Product } from './config';
@@ -10,7 +11,16 @@ const HomePage = lazy(() => import('./pages/Home'));
 const CollectionPage = lazy(() => import('./pages/Collection'));
 const DecorationsPage = lazy(() => import('./pages/DecorationsCollection'));
 const AirDiffuserPage = lazy(() => import('./pages/AirDiffuserCollection'));
-const ReservationPage = lazy(() => import('./pages/Reservation'));
+const LazyReservation = lazy(() => import('./pages/Reservation'));
+
+// La page de l'atelier est déjà écrite dans le HTML au build (vite.config.ts) : son code est
+// chargé d'abord (main.tsx), puis React s'attache à la page affichée sans la redessiner.
+let LoadedReservation: ComponentType | null = null;
+// eslint-disable-next-line react-refresh/only-export-components
+export const loadReservation = async () => {
+  LoadedReservation = (await import('./pages/Reservation')).default;
+};
+const ReservationPage = () => (LoadedReservation ? <LoadedReservation /> : <LazyReservation />);
 const Checkout = lazy(() => import('./sections/Checkout'));
 
 interface CartItem {
@@ -37,7 +47,7 @@ function PixelPageView() {
   return null;
 }
 
-function App() {
+export function AppContent() {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [checkoutUsed, setCheckoutUsed] = useState(false);
@@ -86,7 +96,7 @@ function App() {
   }, []);
 
   return (
-    <BrowserRouter>
+    <>
       <PixelPageView />
       <div className="min-h-screen bg-white" lang={siteConfig.language || undefined}>
         <Navigation
@@ -166,8 +176,14 @@ function App() {
 
         <Footer />
       </div>
-    </BrowserRouter>
+    </>
   );
 }
+
+const App = () => (
+  <BrowserRouter>
+    <AppContent />
+  </BrowserRouter>
+);
 
 export default App;

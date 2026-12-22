@@ -1,11 +1,12 @@
 import fs from "fs"
 import path from "path"
+import { pathToFileURL } from "url"
 import sharp from "sharp"
 import react from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
+import { build, defineConfig } from "vite"
 import { inspectAttr } from 'kimi-plugin-inspect-react'
 import type { Plugin } from "vite"
-import { FAQS, IMAGE_WIDTHS, PHONE, PLACE, PRESENTATION, SEO } from "./src/data/atelier"
+import { DEPOSIT, FAQS, IMAGE_WIDTHS, PHONE, PLACE, PRESENTATION, SEO } from "./src/data/atelier"
 
 const esc = (t: string) =>
   t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
@@ -104,17 +105,59 @@ const atelierSeo = (): Plugin => ({
       `<meta name="twitter:card" content="summary_large_image" />`,
       `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>`,
     ].join("\n    ")
-    const text = [
-      "<h1>Atelier bougies parfumées à Casablanca</h1>",
-      ...PRESENTATION.map((t) => `<p>${esc(t)}</p>`),
-      ...FAQS.map((f) => `<h2>${esc(f.q)}</h2><p>${esc(f.a)}</p>`),
-    ].join("\n      ")
+    // La page complète, déjà écrite : elle s'affiche avant l'arrivée du JavaScript
+    const ssr = path.resolve(__dirname, "node_modules/.prerender")
+    await build({
+      configFile: false,
+      root: __dirname,
+      logLevel: "warn",
+      plugins: [inspectAttr(), react()],
+      resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
+      build: { ssr: "src/prerender.tsx", outDir: ssr, emptyOutDir: true, copyPublicDir: false },
+    })
+    const { render } = await import(pathToFileURL(path.join(ssr, "prerender.js")).href)
+    const page = ((await render()) as string).replace(/^(<link[^>]*>)+/, "")
+
+    // Styles directement dans la page : une requête de moins avant l'affichage
+    const inlineCss = (_: string, file: string) =>
+      `<style>${fs.readFileSync(path.join(dist, "assets", file), "utf8").replace(/url\((["']?)\.\//g, "url($1/assets/")}</style>`
+
+    // Avant que React soit prêt, le formulaire ne doit pas recharger la page
+    const guard = `<script>document.addEventListener("submit",function(e){if(document.querySelector("#root[data-prerendered]"))e.preventDefault()},true)</script>`
+
     const html = fs
       .readFileSync(path.join(dist, "index.html"), "utf8")
       .replace(/<html lang="[^"]*">/, '<html lang="fr">')
       .replace(/<title>.*?<\/title>/, () => `<title>${esc(SEO.title)}</title>\n    ${head}`)
-      .replace('<div id="root"></div>', () => `<div id="root"></div>\n    <noscript>\n      ${text}\n    </noscript>`)
+      .replace(/<link rel="stylesheet"[^>]*href="\.?\/assets\/([^"]+\.css)"[^>]*>/, inlineCss)
+      .replace('<div id="root"></div>', () => `${guard}\n    <div id="root" data-prerendered>${page}</div>`)
+    if (html.includes('rel="stylesheet"') || !html.includes("<h1")) throw new Error("atelier-bouquet.html : page incomplète")
     fs.writeFileSync(path.join(dist, "atelier-bouquet.html"), html)
+
+    // Résumé du site pour les assistants IA (ChatGPT, Claude, Perplexity…)
+    fs.writeFileSync(
+      path.join(dist, "llms.txt"),
+      [
+        "# Zethnika",
+        "",
+        "> Bougies parfumées artisanales et atelier de bouquets de bougies à Casablanca, Maroc.",
+        "",
+        ...PRESENTATION.flatMap((t) => [t, ""]),
+        "## Atelier Bouquet",
+        "",
+        `- [Réserver l'atelier](${SEO.url}): 400 DH pour 1 personne, 750 DH pour 2, acompte de ${DEPOSIT} DH`,
+        `- [Lieu : ${PLACE.name}](${PLACE.map}): ${PLACE.address}. ${PLACE.near}`,
+        "",
+        "## Boutique",
+        "",
+        "- [Accueil](https://www.zethnika.com/): bougies artisanales Zethnika",
+        "- [Collection](https://www.zethnika.com/collection): toutes les bougies",
+        "",
+        "## Questions fréquentes",
+        "",
+        ...FAQS.flatMap((f) => [`### ${f.q}`, "", f.a, ""]),
+      ].join("\n")
+    )
   },
 })
 

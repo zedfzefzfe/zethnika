@@ -973,7 +973,9 @@ const Reservation = () => {
     const prev = meta.getAttribute('content');
     meta.setAttribute('content', SEO.description);
     if (window.location.hash === '#reserver') openForm();
-    else window.scrollTo(0, 0);
+    // Page déjà affichée depuis le HTML : ne pas remonter une visiteuse qui a commencé à défiler
+    else if (!document.querySelector('#root[data-prerendered]')) window.scrollTo(0, 0);
+    document.getElementById('root')?.removeAttribute('data-prerendered');
     const onClick = (e: MouseEvent) => {
       if (!(e.target as Element).closest?.('a[href="#reserver"]')) return;
       e.preventDefault();
