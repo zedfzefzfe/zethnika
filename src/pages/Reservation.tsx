@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   Coffee,
+  Flame,
   Flower2,
   Gift,
   ImageIcon,
@@ -452,7 +453,7 @@ const Eyebrow = ({ children, light }: { children: ReactNode; light?: boolean }) 
   </span>
 );
 
-const BookButton = ({ children = 'Réserver ma place', className = '' }: { children?: ReactNode; className?: string }) => (
+const BookButton = ({ children = 'Je crée mon bouquet', className = '' }: { children?: ReactNode; className?: string }) => (
   <a
     href="#reserver"
     className={`group inline-flex items-center justify-center gap-3 px-10 py-4 text-white text-sm tracking-[0.2em] uppercase font-normal btn-hover ${className}`}
@@ -696,6 +697,25 @@ const BookingForm = () => {
 
   return (
     <div ref={formRef} id="booking-form" className="scroll-mt-8">
+      {/* Prix : affiché en tête du formulaire, à la première étape */}
+      {step === 1 && (
+        <div className="text-center mb-7 md:mb-9">
+          <Flame size={26} strokeWidth={1.3} className="mx-auto" style={{ color: C.brown }} />
+          <p className="font-serif italic text-xl md:text-2xl mt-2" style={{ color: C.brown }}>Atelier bouquet de bougies</p>
+          <p className="font-serif text-[1.7rem] md:text-4xl leading-tight mt-1" style={{ color: C.dark }}>
+            Prix de l'atelier : <em style={{ color: C.brown }}>400 DH</em>
+          </p>
+          <p className="mt-2" style={{ color: C.dark }}>Venez à deux : 750 DH</p>
+          <p className="font-light text-sm md:text-base mt-1" style={{ color: C.gray }}>
+            Matériel, thé et bouquet inclus… tout vous attend sur place
+          </p>
+          <div className="flex items-center gap-4 mt-5" aria-hidden="true">
+            <span className="flex-1 h-px" style={{ background: 'linear-gradient(90deg, transparent, rgba(139,109,75,0.45))' }} />
+            <span className="text-xs" style={{ color: C.brown }}>✦</span>
+            <span className="flex-1 h-px" style={{ background: 'linear-gradient(90deg, rgba(139,109,75,0.45), transparent)' }} />
+          </div>
+        </div>
+      )}
       <div className="flex items-center gap-4 mb-8 text-xs uppercase tracking-[0.2em]" style={{ color: C.gray }}>
         <span className="whitespace-nowrap">
           Étape <b style={{ color: C.brown }}>{step}</b> / {LAST}
@@ -1000,7 +1020,7 @@ const Reservation = () => {
               </li>
             </ul>
             <div ref={heroCta} className="mt-7 md:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4">
-              <BookButton className="!px-6 sm:!px-10 !font-medium">Réserver · dès 400 DH</BookButton>
+              <BookButton className="!px-6 sm:!px-10 !font-medium" />
               <a
                 href="#video"
                 className="inline-flex items-center justify-center gap-3 px-10 py-4 border border-white/80 text-white text-sm font-medium tracking-[0.2em] uppercase hover:bg-white hover:text-[#8b6d4b] transition-colors"
@@ -1214,7 +1234,7 @@ const Reservation = () => {
             <p className="font-light mb-8" style={{ color: C.gray }}>
               Tout est clair ? Remplissez le formulaire, on vous recontacte vite.
             </p>
-            <BookButton>Réserver votre place</BookButton>
+            <BookButton />
           </div>
           <div className="lg:col-span-2">
             {FAQS.map((f) => (
@@ -1236,7 +1256,7 @@ const Reservation = () => {
           className="inline-flex items-center gap-3 px-12 py-5 text-sm tracking-[0.2em] uppercase btn-hover"
           style={{ background: C.white, color: C.brown }}
         >
-          Réserver ma place <ArrowRight size={16} />
+          Je crée mon bouquet <ArrowRight size={16} />
         </a>
       </section>
 
@@ -1248,7 +1268,7 @@ const Reservation = () => {
         }`}
         style={{ background: C.brown }}
       >
-        Réserver ma place · dès 400 DH
+        Je crée mon bouquet
       </a>
     </div>
   );
