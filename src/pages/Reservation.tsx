@@ -39,6 +39,9 @@ const C = {
   white: '#ffffff',
 };
 
+// Accent clair du hero : lisible sur la photo
+const HERO_ACCENT = '#f3d9c0';
+
 const ATELIER = {
   city: 'Casablanca',
   place: 'Maârif · Casablanca',
@@ -755,7 +758,11 @@ const FaqItem = ({ q, a }: { q: string; a: string }) => {
 /* ─── Page ─────────────────────────────────────────────────────────────────── */
 
 const Reservation = () => {
-  const [showFloat, setShowFloat] = useState(true);
+  const [atForm, setAtForm] = useState(false);
+  const [atHero, setAtHero] = useState(true);
+  const heroCta = useRef<HTMLDivElement>(null);
+  // Barre de réservation mobile : masquée quand les boutons du hero ou le formulaire sont visibles
+  const showFloat = !atForm && !atHero;
 
   useEffect(() => {
     const prevTitle = document.title;
@@ -773,11 +780,17 @@ const Reservation = () => {
     const sec = document.getElementById('reserver');
     let obs: IntersectionObserver | undefined;
     if (sec && 'IntersectionObserver' in window) {
-      obs = new IntersectionObserver(([en]) => setShowFloat(!en.isIntersecting), { threshold: 0.1 });
+      obs = new IntersectionObserver(([en]) => setAtForm(en.isIntersecting), { threshold: 0.1 });
       obs.observe(sec);
+    }
+    let heroObs: IntersectionObserver | undefined;
+    if (heroCta.current && 'IntersectionObserver' in window) {
+      heroObs = new IntersectionObserver(([en]) => setAtHero(en.isIntersecting));
+      heroObs.observe(heroCta.current);
     }
     return () => {
       obs?.disconnect();
+      heroObs?.disconnect();
       if (prevTitle !== SEO.title) document.title = prevTitle;
       if (created) meta?.remove();
       else if (prev) meta?.setAttribute('content', prev);
@@ -796,23 +809,31 @@ const Reservation = () => {
           )}
         </div>
         <div
-          className="absolute inset-0"
-          style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 40%, rgba(0,0,0,0.85) 100%)' }}
+          className="absolute inset-0 md:hidden"
+          style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.1) 22%, rgba(0,0,0,0.72) 50%, rgba(0,0,0,0.94) 100%)' }}
         />
-        <div className="relative w-full px-6 md:px-12 lg:px-[170px] pt-[180px] pb-28 md:pb-24">
+        <div
+          className="absolute inset-0 hidden md:block"
+          style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.1) 100%), linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0) 30%)' }}
+        />
+        <div className="relative w-full px-6 md:px-12 lg:px-[170px] pt-[140px] pb-10 md:pt-[180px] md:pb-24">
           <div className="max-w-3xl">
-            <Eyebrow light>L'Atelier Bouquet by Zethnika</Eyebrow>
-            <h1 className="font-serif text-white text-5xl md:text-7xl lg:text-[5.5rem] leading-[0.98] mt-6 mb-6">
-              Composez votre <em className="not-italic" style={{ color: C.warm }}>bouquet parfumé</em>
+            <span className="inline-flex items-center gap-3 uppercase tracking-[0.2em] text-xs md:text-sm font-medium" style={{ color: HERO_ACCENT }}>
+              <span className="w-8 h-px" style={{ background: HERO_ACCENT }} />
+              Atelier bougies · {ATELIER.city}
+            </span>
+            <h1 className="font-serif text-white text-[min(10.6vw,2.9rem)] md:text-7xl lg:text-[5.25rem] leading-[1.03] mt-4 mb-5 md:mt-6 md:mb-6">
+              Créez votre bouquet de{' '}
+              <em style={{ color: HERO_ACCENT }}>bougies parfumées</em>
             </h1>
-            <p className="text-white/85 text-lg md:text-xl font-light leading-relaxed max-w-xl">
-              3 heures entre amies : musique, thé, une station de parfums, et votre bouquet à emporter. Une sortie, pas une formation.
+            <p className="text-white text-[17px] md:text-xl font-normal leading-relaxed max-w-xl">
+              3 heures entre amies, tout est fourni. Vous fabriquez vos bougies en forme de fleurs et vous repartez avec votre bouquet.
             </p>
-            <div className="mt-10 flex flex-col sm:flex-row gap-4">
-              <BookButton />
+            <div ref={heroCta} className="mt-8 md:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4">
+              <BookButton className="!px-6 sm:!px-10 !font-medium">Réserver · dès 400 DH</BookButton>
               <a
                 href="#video"
-                className="inline-flex items-center justify-center gap-3 px-10 py-4 border border-white/60 text-white text-sm tracking-[0.2em] uppercase hover:bg-white hover:text-[#8b6d4b] transition-colors"
+                className="inline-flex items-center justify-center gap-3 px-10 py-4 border border-white/80 text-white text-sm font-medium tracking-[0.2em] uppercase hover:bg-white hover:text-[#8b6d4b] transition-colors"
               >
                 <Play size={15} strokeWidth={1.6} /> Voir l'atelier
               </a>

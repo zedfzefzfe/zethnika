@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ShoppingBag, X, Search, Instagram, Facebook, Twitter } from 'lucide-react';
 import { navigationConfig } from '../config';
 
@@ -76,6 +76,9 @@ const Navigation = ({ cartItems, onRemoveFromCart, onUpdateQuantity, onCheckout 
 
   const navigate = useNavigate();
 
+  // Page de vente de l'atelier : ni panier ni menu, le logo remonte en haut de la page
+  const isLanding = /^\/(atelier-bouquet|reservation)\/?$/.test(useLocation().pathname);
+
   const scrollToSection = (href: string) => {
     setIsMenuOpen(false);
     if (href.startsWith('/')) {
@@ -115,7 +118,8 @@ const Navigation = ({ cartItems, onRemoveFromCart, onUpdateQuantity, onCheckout 
             href="#hero"
             onClick={(e) => {
               e.preventDefault();
-              scrollToSection('#hero');
+              if (isLanding) window.scrollTo({ top: 0, behavior: 'smooth' });
+              else scrollToSection('#hero');
             }}
             className="flex items-center"
             aria-label={navigationConfig.brandName}
@@ -131,7 +135,7 @@ const Navigation = ({ cartItems, onRemoveFromCart, onUpdateQuantity, onCheckout 
             />
           </a>
 
-          <div className="flex items-center gap-6">
+          <div className={`items-center gap-6 ${isLanding ? 'hidden' : 'flex'}`}>
             <button
               onClick={() => setIsCartOpen(true)}
               className="relative btn-hover"
