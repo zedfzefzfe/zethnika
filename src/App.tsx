@@ -1,25 +1,17 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { lazy, Suspense, useState, useCallback, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { siteConfig } from './config';
 import type { Product } from './config';
 import Navigation from './sections/Navigation';
-import Checkout from './sections/Checkout';
-import Hero from './sections/Hero';
-import SubHero from './sections/SubHero';
-import VideoSection from './sections/VideoSection';
-import Products from './sections/Products';
-import DecorationProducts from './sections/DecorationProducts';
-import AirDiffuserProducts from './sections/AirDiffuserProducts';
-import Features from './sections/Features';
-import Blog from './sections/Blog';
-import FAQ from './sections/FAQ';
-import About from './sections/About';
-import Contact from './sections/Contact';
 import Footer from './sections/Footer';
-import CollectionPage from './pages/Collection';
-import DecorationsPage from './pages/DecorationsCollection';
-import AirDiffuserPage from './pages/AirDiffuserCollection';
-import ReservationPage from './pages/Reservation';
+
+// Chaque page se charge seulement quand on l'ouvre
+const HomePage = lazy(() => import('./pages/Home'));
+const CollectionPage = lazy(() => import('./pages/Collection'));
+const DecorationsPage = lazy(() => import('./pages/DecorationsCollection'));
+const AirDiffuserPage = lazy(() => import('./pages/AirDiffuserCollection'));
+const ReservationPage = lazy(() => import('./pages/Reservation'));
+const Checkout = lazy(() => import('./sections/Checkout'));
 
 interface CartItem {
   id: number;
@@ -48,6 +40,7 @@ function PixelPageView() {
 function App() {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [checkoutUsed, setCheckoutUsed] = useState(false);
 
   const clearCart = useCallback(() => {
     setCartItems([]);
@@ -101,32 +94,30 @@ function App() {
           onRemoveFromCart={handleRemoveFromCart}
           onUpdateQuantity={handleUpdateQuantity}
           isCheckoutOpen={isCheckoutOpen}
-          onCheckout={() => setIsCheckoutOpen(true)}
+          onCheckout={() => {
+            setCheckoutUsed(true);
+            setIsCheckoutOpen(true);
+          }}
         />
-        <Checkout
-          isOpen={isCheckoutOpen}
-          onClose={() => setIsCheckoutOpen(false)}
-          onClearCart={clearCart}
-          cartItems={cartItems}
-          totalPrice={cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)}
-        />
+        {checkoutUsed && (
+          <Suspense fallback={null}>
+            <Checkout
+              isOpen={isCheckoutOpen}
+              onClose={() => setIsCheckoutOpen(false)}
+              onClearCart={clearCart}
+              cartItems={cartItems}
+              totalPrice={cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)}
+            />
+          </Suspense>
+        )}
 
+        <Suspense fallback={<div className="min-h-screen" />}>
         <Routes>
           <Route
             path="/"
             element={
               <main>
-                <Hero />
-                <SubHero />
-                <VideoSection />
-                <Products onAddToCart={handleAddToCart} />
-                <DecorationProducts onAddToCart={handleAddToCart} />
-                <AirDiffuserProducts onAddToCart={handleAddToCart} />
-                <Features />
-                <Blog />
-                <FAQ />
-                <About />
-                <Contact />
+                <HomePage onAddToCart={handleAddToCart} />
               </main>
             }
           />
@@ -171,6 +162,7 @@ function App() {
             }
           />
         </Routes>
+        </Suspense>
 
         <Footer />
       </div>

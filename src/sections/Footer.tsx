@@ -38,7 +38,8 @@ const Footer = () => {
           {/* Company Info */}
           <div className="lg:col-span-1">
             <img
-              src="/images/logo-zethnika-script.png"
+              src="/images/logo-zethnika-script.webp"
+              loading="lazy"
               alt={footerConfig.brandName}
               className="h-44 w-auto object-contain max-w-[220px] mb-6"
             />

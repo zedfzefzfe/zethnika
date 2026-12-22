@@ -44,13 +44,16 @@ const Navigation = ({ cartItems, onRemoveFromCart, onUpdateQuantity, onCheckout 
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Page de vente de l'atelier : ni panier ni menu, et le header disparaît dès qu'on descend
+  const isLanding = /^\/(atelier-bouquet|reservation)\/?$/.test(useLocation().pathname);
+
   // Logo swap state and fade transition
-  const [logoSrc, setLogoSrc] = useState<string>(() => (typeof window !== 'undefined' && window.scrollY >= 60 ? '/images/logo-zethnika-script.png' : '/images/logo-white.png'));
+  const [logoSrc, setLogoSrc] = useState<string>(() => (typeof window !== 'undefined' && window.scrollY >= 60 && !isLanding ? '/images/logo-zethnika-script.webp' : '/images/logo-white.webp'));
   const [isFading, setIsFading] = useState(false);
   const fadeTimer = useRef<number | null>(null);
 
   useEffect(() => {
-    const desired = isScrolled ? '/images/logo-zethnika-script.png' : '/images/logo-white.png';
+    const desired = isScrolled && !isLanding ? '/images/logo-zethnika-script.webp' : '/images/logo-white.webp';
     if (desired === logoSrc) return;
 
     // start fade-out, swap while invisible, then fade-in
@@ -69,15 +72,12 @@ const Navigation = ({ cartItems, onRemoveFromCart, onUpdateQuantity, onCheckout 
         fadeTimer.current = null;
       }
     };
-  }, [isScrolled, logoSrc]);
+  }, [isScrolled, isLanding, logoSrc]);
 
   const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   const navigate = useNavigate();
-
-  // Page de vente de l'atelier : ni panier ni menu, et le header disparaît dès qu'on descend
-  const isLanding = /^\/(atelier-bouquet|reservation)\/?$/.test(useLocation().pathname);
 
   const scrollToSection = (href: string) => {
     setIsMenuOpen(false);

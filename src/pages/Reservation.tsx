@@ -20,7 +20,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { DEPOSIT, FAQS, PHONE, PLACE, PRESENTATION, SEO } from '../data/atelier';
+import { DEPOSIT, FAQS, IMAGE_WIDTHS, PHONE, PLACE, PRESENTATION, SEO } from '../data/atelier';
 
 /* ════════════════════════════════════════════════════════════════════════════
    L'ATELIER BOUQUET BY ZETHNIKA · landing page (/reservation, /atelier-bouquet)
@@ -61,6 +61,13 @@ const ATELIER = {
     anonKey: 'sb_publishable_B0E-k9f6erqDbEXn5lskhA_5BTIbxc8', // clé publique (jamais la clé service_role)
     atelier: 'Bouquet Casa',
   },
+};
+
+/* Versions WebP légères créées au build (vite.config.ts) pour chaque photo de /images/atelier :
+   le téléphone ne télécharge que la taille dont il a besoin. */
+const srcSetFor = (src: string) => {
+  const m = import.meta.env.PROD && /^\/images\/atelier\/([^/]+\.(?:jpe?g|png|webp))$/.exec(src);
+  return m ? IMAGE_WIDTHS.map((w) => `/images/atelier/web/${m[1]}-${w}.webp ${w}w`).join(', ') : undefined;
 };
 
 type Moment = { src: string; caption: string; shape: 'portrait' | 'landscape' };
@@ -234,6 +241,7 @@ async function updateLeadNotes(id: string, notes: string): Promise<boolean> {
 /* ─── Media placeholder ────────────────────────────────────────────────────── */
 
 type MediaProps = {
+  sizes?: string;
   kind: 'image' | 'video';
   src?: string;
   poster?: string;
@@ -245,7 +253,7 @@ type MediaProps = {
   corner?: boolean; // label in the bottom corner (full-bleed backgrounds under text)
 };
 
-const Media = ({ kind, src, poster, label, hint, className = '', tone = 'light', autoPlay, corner }: MediaProps) => {
+const Media = ({ kind, src, poster, label, hint, className = '', tone = 'light', autoPlay, corner, sizes = '100vw' }: MediaProps) => {
   if (src) {
     return kind === 'video' ? (
       <video
@@ -260,7 +268,7 @@ const Media = ({ kind, src, poster, label, hint, className = '', tone = 'light',
         preload="metadata"
       />
     ) : (
-      <img className={`w-full h-full object-cover ${className}`} src={src} alt={label} loading="lazy" decoding="async" />
+      <img className={`w-full h-full object-cover ${className}`} srcSet={srcSetFor(src)} sizes={sizes} src={src} alt={label} loading="lazy" decoding="async" />
     );
   }
   const dark = tone === 'dark';
@@ -315,6 +323,16 @@ const AmbientVideo = ({ src, poster, label }: { src: string; poster: string; lab
     const video = ref.current;
     if (!video) return;
     video.muted = true;
+    // Rien ne se télécharge tant que la vidéo n'approche pas de l'écran
+    const near = new IntersectionObserver(
+      ([en]) => {
+        if (!en.isIntersecting) return;
+        video.poster = poster;
+        near.disconnect();
+      },
+      { rootMargin: '800px' }
+    );
+    near.observe(video);
     const obs = new IntersectionObserver(
       ([en]) => {
         if (en.isIntersecting) video.play().catch(() => undefined);
@@ -323,8 +341,11 @@ const AmbientVideo = ({ src, poster, label }: { src: string; poster: string; lab
       { threshold: 0.25 }
     );
     obs.observe(video);
-    return () => obs.disconnect();
-  }, []);
+    return () => {
+      near.disconnect();
+      obs.disconnect();
+    };
+  }, [poster]);
 
   const toggleSound = () => {
     const video = ref.current;
@@ -340,7 +361,7 @@ const AmbientVideo = ({ src, poster, label }: { src: string; poster: string; lab
 
   return (
     <div className="relative w-full h-full">
-      <video ref={ref} className="w-full h-full object-cover" src={src} poster={poster} aria-label={label} muted loop playsInline preload="metadata" />
+      <video ref={ref} className="w-full h-full object-cover" src={src} aria-label={label} muted loop playsInline preload="none" />
       <button
         type="button"
         onClick={toggleSound}
@@ -382,6 +403,7 @@ const HeroSlideshow = ({ images }: { images: HeroSlide[] }) => {
             alt={i === 0 ? "Photo principale de l'atelier" : ''}
             className={`absolute inset-0 w-full h-full object-cover ${fit === 'contain' ? 'md:object-contain md:object-right' : ''}`}
             decoding="async"
+            fetchPriority={i === 0 ? 'high' : 'low'}
           />
         </div>
       ))}
@@ -402,7 +424,7 @@ const MomentCard = ({ m, h, hidden }: { m: Moment; h: string; hidden?: boolean }
     className={`relative overflow-hidden ${h} ${m.shape === 'portrait' ? 'aspect-[4/5]' : 'aspect-[4/3]'}`}
     style={{ boxShadow: '0 20px 50px rgba(0,0,0,0.35)' }}
   >
-    <Media kind="image" src={m.src} label={m.caption} tone="dark" />
+    <Media kind="image" src={m.src} label={m.caption} tone="dark" sizes="(min-width: 768px) 450px, 240px" />
     {m.src && (
       <>
         <div
@@ -1121,6 +1143,8 @@ const Reservation = () => {
           {MEDIA.included.map(({ src, caption, alt }, i) => (
             <figure key={src} className={i === 0 ? 'col-span-2 lg:col-span-1' : ''}>
               <img
+                srcSet={srcSetFor(src)}
+                sizes={i === 0 ? '(min-width: 1024px) 33vw, 100vw' : '(min-width: 1024px) 33vw, 50vw'}
                 src={src}
                 alt={alt}
                 loading="lazy"
@@ -1160,7 +1184,7 @@ const Reservation = () => {
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-5">
           {MEDIA.gallery.map((src, i) => (
             <div key={i} className="overflow-hidden aspect-square">
-              <Media kind="image" src={src} label={`Atelier Zethnika ${i + 1}`} />
+              <Media kind="image" src={src} label={`Atelier Zethnika ${i + 1}`} sizes="(min-width: 768px) 33vw, 50vw" />
             </div>
           ))}
         </div>
@@ -1178,7 +1202,7 @@ const Reservation = () => {
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 shadow-[0_30px_80px_rgba(66,61,63,0.12)]">
           <aside className="lg:col-span-2 flex flex-col" style={{ background: C.black, color: C.white }}>
             <div className="aspect-[4/3] lg:aspect-auto lg:h-64">
-              <Media kind="image" src={MEDIA.bookingImage} label="Bouquet terminé" tone="dark" />
+              <Media kind="image" src={MEDIA.bookingImage} label="Bouquet terminé" tone="dark" sizes="(min-width: 1024px) 460px, 100vw" />
             </div>
             <ul className="p-8 md:p-10 space-y-6 flex-1">
               <li className="flex gap-4">
