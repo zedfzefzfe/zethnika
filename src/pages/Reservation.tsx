@@ -70,9 +70,8 @@ const MEDIA = {
   heroVideo: '', // optionnel : vidéo muette en boucle derrière le titre (.mp4)
   presentationVideo: '/videos/atelier-fabrication.mp4', // vidéo de présentation verticale 9:16 (.mp4)
   presentationPoster: '/images/atelier/video-atelier-poster.jpg', // image d'aperçu de la vidéo
-  experienceImage: '', // photo verticale : les invitées en pleine création
-  // 1 grande photo + 2 petites, entre le programme et « Tout est inclus »
-  included: [
+  // 3 photos de la section « Le programme »
+  programme: [
     { src: '/images/atelier/bouquet-bougies.jpg', caption: 'Votre bouquet', alt: 'Bouquet de bougies parfumées Zethnika en forme de fleurs' },
     { src: '/images/atelier/bougies-roses.jpg', caption: 'Vos fleurs', alt: 'Bougies en forme de roses, plusieurs couleurs' },
     { src: '/images/atelier/parfums.jpg', caption: 'Vos parfums', alt: 'Flacons de parfums Zethnika' },
@@ -915,47 +914,72 @@ const Reservation = () => {
         </div>
       </section>
 
-      {/* ── Experience / déroulé ───────────────────────────────────────── */}
-      <section className="px-6 md:px-12 lg:px-[170px] py-14 md:py-32">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-24 items-center">
-          <div className={`aspect-[4/3] lg:aspect-[4/5] w-full max-w-lg mx-auto lg:mx-0 ${MEDIA.experienceImage ? '' : 'hidden lg:block'}`}>
-            <Media kind="image" src={MEDIA.experienceImage} label="Les invitées en création" hint="Portrait, 1200 × 1500 px" />
-          </div>
-          <div>
-            <Eyebrow>Le programme</Eyebrow>
-            <h2 className="font-serif mt-4 mb-3 md:mt-5 md:mb-6" style={{ color: C.dark }}>Trois heures rien qu'à vous</h2>
-            <p className="font-light mb-7 md:mb-10" style={{ color: C.gray }}>
+      {/* ── Programme ──────────────────────────────────────────────────── */}
+      <section className="px-6 md:px-12 lg:px-[170px] py-14 md:py-24 lg:py-28">
+        <div className="flex flex-col gap-8 lg:gap-14">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-24 lg:items-end">
+            <div>
+              <Eyebrow>Le programme</Eyebrow>
+              <h2 className="font-serif mt-4 md:mt-5 [text-wrap:balance]" style={{ color: C.dark }}>
+                Trois heures <em style={{ color: C.brown }}>rien qu'à vous</em>
+              </h2>
+            </div>
+            <p className="font-light lg:text-lg leading-relaxed" style={{ color: C.gray }}>
               Du premier thé au bouquet fini, aucune expérience demandée.
+              <span className="hidden lg:inline"> Vous êtes guidée pas à pas, dans une ambiance détendue, entre amies.</span>
             </p>
-            <ol className="relative">
-              {DEROULE.map(({ icon: Icon, title, text }, i) => (
-                <li key={title} className="relative flex gap-4 md:gap-6 pb-5 md:pb-8 last:pb-0">
-                  {i < DEROULE.length - 1 && (
-                    <span className="absolute left-[19px] md:left-[23px] top-10 md:top-12 bottom-0 w-px" style={{ background: 'rgba(139,109,75,0.25)' }} />
-                  )}
-                  <span
-                    className="relative z-10 w-10 h-10 md:w-12 md:h-12 shrink-0 rounded-full flex items-center justify-center"
-                    style={{ background: 'rgba(139,109,75,0.1)', color: C.brown }}
-                  >
-                    <Icon size={20} strokeWidth={1.4} />
-                  </span>
-                  <div className="md:pt-1">
-                    <h4 className="font-serif text-lg md:text-xl mb-0.5 md:mb-1" style={{ color: C.dark }}>{title}</h4>
-                    <p className="text-[15px] font-light" style={{ color: C.gray }}>{text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+          </div>
+
+          {/* Mobile : 1 grande photo + 2 petites, après les étapes. Ordinateur : 3 photos égales, avant. */}
+          <div className="order-last lg:order-none grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-5 lg:gap-6">
+            {MEDIA.programme.map(({ src, caption, alt }, i) => (
+              <figure key={src} className={i === 0 ? 'col-span-2 lg:col-span-1' : ''}>
+                <img
+                  src={src}
+                  alt={alt}
+                  loading="lazy"
+                  decoding="async"
+                  className={`w-full object-cover lg:aspect-[4/5] ${i === 0 ? 'aspect-[4/3]' : 'aspect-square'}`}
+                />
+                <figcaption className="mt-2 lg:mt-3 text-[11px] lg:text-xs font-medium uppercase tracking-[0.2em]" style={{ color: C.brown }}>{caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+
+          <ol className="grid grid-cols-1 lg:grid-cols-4 lg:gap-8">
+            {DEROULE.map(({ icon: Icon, title, text }, i) => (
+              <li key={title} className="relative flex lg:block gap-4 md:gap-6 pb-5 md:pb-8 last:pb-0 lg:pb-0 lg:pt-6 lg:border-t border-[#8b6d4b]/25">
+                {i < DEROULE.length - 1 && (
+                  <span className="lg:hidden absolute left-[19px] md:left-[23px] top-10 md:top-12 bottom-0 w-px" style={{ background: 'rgba(139,109,75,0.25)' }} />
+                )}
+                <span
+                  className="relative z-10 w-10 h-10 md:w-12 md:h-12 shrink-0 rounded-full flex lg:hidden items-center justify-center"
+                  style={{ background: 'rgba(139,109,75,0.1)', color: C.brown }}
+                >
+                  <Icon size={20} strokeWidth={1.4} />
+                </span>
+                <div className="md:pt-1 lg:pt-0">
+                  <h4 className="font-serif text-lg md:text-xl mb-0.5 md:mb-1 lg:mb-2" style={{ color: C.dark }}>{title}</h4>
+                  <p className="text-[15px] lg:text-base font-light" style={{ color: C.gray }}>{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <div className="hidden lg:block text-center">
+            <BookButton />
           </div>
         </div>
       </section>
 
       {/* ── Inclus ─────────────────────────────────────────────────────── */}
-      <section style={{ background: C.black }} className="text-white">
-        <div className="grid grid-cols-1 lg:grid-cols-2">
-          <div className="px-6 md:px-12 lg:pl-[170px] lg:pr-20 py-14 md:py-24 lg:self-center">
+      <section style={{ background: C.black }} className="text-white px-6 md:px-12 lg:px-[170px] py-14 md:py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 md:gap-10 lg:gap-24 items-center">
+          <div>
             <Eyebrow light>Tout est inclus</Eyebrow>
-            <h2 className="font-serif mt-4 mb-7 md:mt-5 md:mb-10">Vous venez les mains vides</h2>
+            <h2 className="font-serif mt-4 md:mt-5 [text-wrap:balance]">Vous venez les mains vides</h2>
+          </div>
+          <div>
             <ul className="space-y-4 md:space-y-5">
               {INCLUS.map((item) => (
                 <li key={item} className="flex items-start gap-4">
@@ -966,23 +990,9 @@ const Reservation = () => {
                 </li>
               ))}
             </ul>
-            <div className="mt-8 md:mt-12">
+            <div className="mt-8 md:mt-10">
               <BookButton />
             </div>
-          </div>
-          <div className="order-first lg:order-none grid grid-cols-2 gap-x-3 gap-y-5 content-center px-6 pt-10 md:px-12 lg:pl-0 lg:pr-[170px] lg:py-24">
-            {MEDIA.included.map(({ src, caption, alt }, i) => (
-              <figure key={src} className={i === 0 ? 'col-span-2' : ''}>
-                <img
-                  src={src}
-                  alt={alt}
-                  loading="lazy"
-                  decoding="async"
-                  className={`w-full object-cover ${i === 0 ? 'aspect-[4/3] lg:aspect-[16/10]' : 'aspect-square lg:aspect-[4/3]'}`}
-                />
-                <figcaption className="mt-2 text-[11px] uppercase tracking-[0.2em]" style={{ color: HERO_ACCENT }}>{caption}</figcaption>
-              </figure>
-            ))}
           </div>
         </div>
       </section>
