@@ -83,12 +83,6 @@ const MEDIA = {
     { src: '/images/atelier/decorer-v2.jpg', caption: 'Décorer', alt: 'Bouquet de bougies fleurs en cours de décoration' },
   ],
   gallery: [
-    '/images/atelier/bouquet-zethnika-1.jpg',
-    '/images/atelier/bouquet-zethnika-2.jpg',
-    '/images/atelier/bouquet-zethnika-3.jpg',
-    '/images/atelier/bouquet-zethnika-4.jpg',
-    '/images/atelier/bouquet-zethnika-5.jpg',
-    '/images/atelier/bouquet-zethnika-6.jpg',
     '/images/atelier/galerie-table.jpg',
     '/images/atelier/galerie-melanger.jpg',
     '/images/atelier/galerie-peindre.jpg',
