@@ -83,13 +83,13 @@ const MEDIA = {
     { src: '/images/atelier/decorer.webp', caption: 'Décorer', alt: "Décoration d'une bougie à la pince" },
   ],
   gallery: [
-    '/images/atelier/moment-peindre-pot.jpg',
-    '/images/atelier/moment-arranger-fleurs.jpg',
-    '/images/atelier/moment-deux-peindre.jpg',
-    '/images/atelier/moment-modeler-bougie.jpg',
-    '/images/atelier/moment-bougies-fleurs-jaunes.jpg',
-    '/images/atelier/moment-bouquet-coeur.jpg',
-  ], // 6 photos de bouquets / ambiance
+    '/images/atelier/bouquet-zethnika-1.jpg',
+    '/images/atelier/bouquet-zethnika-2.jpg',
+    '/images/atelier/bouquet-zethnika-3.jpg',
+    '/images/atelier/bouquet-zethnika-4.jpg',
+    '/images/atelier/bouquet-zethnika-5.jpg',
+    '/images/atelier/bouquet-zethnika-6.jpg',
+  ], // 6 bouquets Zethnika, format carré
   // Section « Moments » : carrousel qui défile tout seul, sur une seule rangée.
   // shape : 'portrait' (4:5) ou 'landscape' (4:3). Laissez src vide pour l'emplacement.
   moments: [
@@ -1117,7 +1117,7 @@ const Reservation = () => {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
           <div>
             <Eyebrow>Galerie</Eyebrow>
-            <h2 className="font-serif mt-5" style={{ color: C.dark }}>Les bouquets de nos invitées</h2>
+            <h2 className="font-serif mt-5" style={{ color: C.dark }}>Des idées pour votre bouquet</h2>
           </div>
           <a href="https://instagram.com/zethnika" target="_blank" rel="noopener noreferrer" className="text-sm tracking-[0.15em] uppercase link-hover" style={{ color: C.brown }}>
             Plus sur Instagram →
@@ -1125,8 +1125,8 @@ const Reservation = () => {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-5">
           {MEDIA.gallery.map((src, i) => (
-            <div key={i} className={`overflow-hidden ${i === 0 ? 'row-span-2 aspect-[3/4] md:aspect-auto' : 'aspect-square'}`}>
-              <Media kind="image" src={src} label={`Bouquet ${i + 1}`} />
+            <div key={i} className="overflow-hidden aspect-square">
+              <Media kind="image" src={src} label={`Bouquet de bougies parfumées Zethnika ${i + 1}`} />
             </div>
           ))}
         </div>
