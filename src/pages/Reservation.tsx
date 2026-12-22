@@ -51,7 +51,7 @@ const ATELIER = {
   place: PLACE,
   day: 'samedi',
   // Laisser vide tant que la date n'est pas fixée.
-  nextDate: '', // ex. « Samedi 10 janvier »
+  nextDate: 'Samedi 2 janvier 2027', // ex. « Samedi 10 janvier »
   seats: 10,
   deposit: DEPOSIT, // à modifier dans src/data/atelier.ts
   // CRM Zethnika (Supabase « zethnika-crm », séparé de Create Workshop). Le formulaire est le seul
@@ -1294,7 +1294,7 @@ const Reservation = () => {
         }`}
         style={{ background: C.brown }}
       >
-        Je crée mon bouquet
+        Je veux réserver ma place
       </a>
     </div>
   );
