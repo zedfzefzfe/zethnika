@@ -18,6 +18,7 @@ import {
   Users,
   Wind,
 } from 'lucide-react';
+import { DEPOSIT, FAQS, PHONE, PRESENTATION, SEO } from '../data/atelier';
 
 /* ════════════════════════════════════════════════════════════════════════════
    L'ATELIER BOUQUET BY ZETHNIKA · landing page (/reservation, /atelier-bouquet)
@@ -41,14 +42,14 @@ const C = {
 };
 
 const ATELIER = {
-  whatsapp: '212660226065', // format international, chiffres seulement
+  whatsapp: PHONE, // à modifier dans src/data/atelier.ts
   whatsappDisplay: '+212 660 226 065',
   city: 'Casablanca',
   place: 'Maârif · Casablanca',
   // Laisser vide tant que la date n'est pas fixée : la page affiche alors les créneaux habituels.
   nextDate: '', // ex. « Samedi 10 janvier · 15h – 18h »
   seats: 10,
-  deposit: 150,
+  deposit: DEPOSIT, // à modifier dans src/data/atelier.ts
   // CRM Zethnika (Supabase « zethnika-crm », séparé de Create Workshop). Vider url/anonKey = désactivé,
   // les demandes passent alors uniquement par WhatsApp.
   crm: {
@@ -139,33 +140,6 @@ const INCLUS = [
   'Emballage cadeau de votre bouquet',
   'Coin photo décoré + photos envoyées après l\'atelier',
   'Une animatrice pour vous guider du début à la fin',
-];
-
-const FAQS = [
-  {
-    q: 'Faut-il savoir faire des bouquets ?',
-    a: 'Pas du tout. L\'atelier est pensé pour les débutantes : l\'animatrice vous montre chaque geste et vous accompagne jusqu\'au bouquet fini.',
-  },
-  {
-    q: 'Combien de temps dure l\'atelier ?',
-    a: 'Environ 3 heures, thé et photos compris. Vous repartez avec votre bouquet parfumé et emballé.',
-  },
-  {
-    q: 'Comment ma place est-elle confirmée ?',
-    a: `Après le formulaire, nous vous recontactons sur WhatsApp. Votre place est confirmée par un acompte de ${ATELIER.deposit} DH (virement ou CashPlus) ; le reste se règle le jour de l'atelier.`,
-  },
-  {
-    q: 'Et si je ne peux plus venir ?',
-    a: 'Prévenez-nous au moins 48 h avant : votre acompte est reporté sur un autre atelier. En cas d\'absence sans prévenir, l\'acompte est conservé.',
-  },
-  {
-    q: 'Peut-on privatiser l\'atelier ?',
-    a: 'Oui, dès 8 personnes : anniversaire, EVJF, baby shower ou équipe. Choisissez « Groupe privé » dans le formulaire et nous fixons la date ensemble.',
-  },
-  {
-    q: 'Peut-on offrir l\'atelier ?',
-    a: 'Oui, la carte cadeau Zethnika (400 DH) est disponible sur demande sur WhatsApp, idéale pour un anniversaire.',
-  },
 ];
 
 /* ─── Helpers ──────────────────────────────────────────────────────────────── */
@@ -367,7 +341,7 @@ const MomentCard = ({ m, h }: { m: Moment; h: string }) => (
           className="absolute inset-x-0 bottom-0 h-1/2 pointer-events-none"
           style={{ background: 'linear-gradient(180deg, rgba(30,27,28,0) 0%, rgba(30,27,28,0.75) 100%)' }}
         />
-        <figcaption className="absolute left-5 right-5 bottom-4 font-serif italic text-white text-lg leading-snug">
+        <figcaption className="absolute left-5 right-5 bottom-4 font-serif italic text-white text-base md:text-lg leading-snug">
           {m.caption}
         </figcaption>
       </>
@@ -808,13 +782,17 @@ const Reservation = () => {
   const [showFloat, setShowFloat] = useState(true);
 
   useEffect(() => {
-    document.title = "L'Atelier Bouquet by Zethnika | Atelier bouquet parfumé à Casablanca";
-    const meta = document.querySelector('meta[name="description"]');
-    const prev = meta?.getAttribute('content');
-    meta?.setAttribute(
-      'content',
-      "3 heures entre amies pour composer et parfumer votre bouquet à Casablanca : thé, musique, station de parfums Zethnika et coin photo. Dès 400 DH."
-    );
+    const prevTitle = document.title;
+    document.title = SEO.title;
+    let meta = document.querySelector('meta[name="description"]');
+    const created = !meta;
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'description');
+      document.head.appendChild(meta);
+    }
+    const prev = meta.getAttribute('content');
+    meta.setAttribute('content', SEO.description);
     if (window.location.hash !== '#reserver') window.scrollTo(0, 0);
     const sec = document.getElementById('reserver');
     let obs: IntersectionObserver | undefined;
@@ -824,7 +802,9 @@ const Reservation = () => {
     }
     return () => {
       obs?.disconnect();
-      if (prev) meta?.setAttribute('content', prev);
+      if (prevTitle !== SEO.title) document.title = prevTitle;
+      if (created) meta?.remove();
+      else if (prev) meta?.setAttribute('content', prev);
     };
   }, []);
 
@@ -867,25 +847,6 @@ const Reservation = () => {
         </div>
       </section>
 
-      {/* ── Price strip ────────────────────────────────────────────────── */}
-      <section style={{ background: C.brown }} className="text-white">
-        <div className="px-6 md:px-12 lg:px-[170px] py-6 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-          <p className="font-light tracking-wide">
-            {ATELIER.nextDate ? (
-              <>
-                <CalendarDays size={16} className="inline -mt-1 mr-2" />
-                Prochain atelier : <b className="font-medium">{ATELIER.nextDate}</b>
-              </>
-            ) : (
-              <>Ateliers chaque semaine à {ATELIER.city} · places limitées à {ATELIER.seats} personnes</>
-            )}
-          </p>
-          <p className="font-serif text-2xl">
-            Dès 400 DH <span className="text-sm font-sans font-light opacity-80">/ personne</span>
-          </p>
-        </div>
-      </section>
-
       {/* ── Video ──────────────────────────────────────────────────────── */}
       <section className="px-6 md:px-12 lg:px-[170px] pt-14 pb-24 md:py-32" style={{ background: C.light }}>
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] gap-12 lg:gap-24 items-center">
@@ -902,9 +863,11 @@ const Reservation = () => {
           <div className="max-w-3xl mx-auto text-center lg:max-w-xl lg:mx-0 lg:text-left">
             <Eyebrow>En vidéo</Eyebrow>
             <h2 className="font-serif mt-5 mb-5" style={{ color: C.dark }}>Découvrez l'atelier</h2>
-            <p className="font-light lg:text-lg leading-relaxed" style={{ color: C.gray }}>
-              Quelques minutes pour sentir l'ambiance : les fleurs, les parfums, les rires et les bouquets qui repartent sous le bras.
-            </p>
+            <div className="space-y-4 font-light lg:text-lg leading-relaxed" style={{ color: C.gray }}>
+              {PRESENTATION.map((t) => (
+                <p key={t}>{t}</p>
+              ))}
+            </div>
             <div className="hidden lg:block mt-10">
               <BookButton />
             </div>
@@ -913,8 +876,8 @@ const Reservation = () => {
       </section>
 
       {/* ── Moments (carrousel continu) ────────────────────────────────── */}
-      <section style={{ background: C.black }} className="text-white py-24 md:py-32 overflow-hidden">
-        <div className="px-6 md:px-12 lg:px-[170px] grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-end mb-14 md:mb-16">
+      <section style={{ background: C.black }} className="text-white py-16 md:py-32 overflow-hidden">
+        <div className="px-6 md:px-12 lg:px-[170px] grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-16 items-end mb-9 md:mb-16">
           <div>
             <Eyebrow light>Moments à l'atelier</Eyebrow>
             <h2 className="font-serif mt-5">
@@ -928,10 +891,10 @@ const Reservation = () => {
         </div>
         <MarqueeRow
           items={Array.from({ length: 3 }, () => MEDIA.moments).flat()}
-          h="h-[440px] md:h-[560px]"
+          h="h-[300px] md:h-[560px]"
           duration={60}
         />
-        <div className="mt-14 text-center px-6">
+        <div className="mt-9 md:mt-14 text-center px-6">
           <BookButton />
         </div>
       </section>
