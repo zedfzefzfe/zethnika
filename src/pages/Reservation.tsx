@@ -804,12 +804,9 @@ const BookingForm = () => {
 
         {step === 3 && (
           <div>
-            <Legend>L'atelier a lieu le week-end, le {ATELIER.day}.<br />Êtes-vous disponible ?</Legend>
-            {ATELIER.nextDate && (
-              <p className="text-sm font-light -mt-3 mb-5" style={{ color: C.gray }}>
-                Prochain atelier : {ATELIER.nextDate}
-              </p>
-            )}
+            <Legend>
+              {ATELIER.nextDate ? `Êtes-vous disponible pour l'atelier du ${ATELIER.nextDate.toLowerCase()} ?` : `L'atelier a lieu le ${ATELIER.day}. Êtes-vous disponible ?`}
+            </Legend>
             <div className="space-y-3">
               {DISPO.map(([value, label]) => (
                 <Choice key={value} on={v.creneau === value} label={label} onClick={() => pick('creneau', value, 4)} />
