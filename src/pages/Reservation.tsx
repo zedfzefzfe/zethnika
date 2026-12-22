@@ -558,12 +558,12 @@ const BookingForm = () => {
   };
 
   const inputCls =
-    'w-full bg-white border px-5 py-4 text-[15px] font-light focus:outline-none transition-colors placeholder:text-[#696969]/70';
+    'w-full bg-white border px-5 py-4 text-base font-light focus:outline-none focus:ring-1 focus:ring-[#8b6d4b] transition-colors placeholder:text-[#696969]/70';
   const inputStyle = (bad?: string) => ({ borderColor: bad ? '#c0392b' : 'rgba(66,61,63,0.18)', color: C.ink });
 
   if (done) {
     return (
-      <div ref={formRef} className="scroll-mt-32 text-center py-4">
+      <div ref={formRef} id="booking-form" className="scroll-mt-32 text-center py-4">
         <div className="w-14 h-14 mx-auto mb-5 rounded-full flex items-center justify-center" style={{ background: 'rgba(139,109,75,0.1)', color: C.brown }}>
           <Flower2 size={26} strokeWidth={1.4} />
         </div>
@@ -583,7 +583,7 @@ const BookingForm = () => {
   }
 
   return (
-    <div ref={formRef} className="scroll-mt-32">
+    <div ref={formRef} id="booking-form" className="scroll-mt-32">
       <div className="flex items-center gap-4 mb-8 text-xs uppercase tracking-[0.2em]" style={{ color: C.gray }}>
         <span className="whitespace-nowrap">
           Étape <b style={{ color: C.brown }}>{step}</b> / {LAST}
@@ -738,6 +738,14 @@ const BookingForm = () => {
   );
 };
 
+/* Amène au formulaire et place le curseur dans le champ « Nom ». Le focus doit rester
+   synchrone avec le clic : sinon l'iPhone n'ouvre pas le clavier. */
+function openForm() {
+  const name = document.getElementById('bk-name') as HTMLInputElement | null;
+  if (name && !name.value) name.focus({ preventScroll: true });
+  document.getElementById('booking-form')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
 /* ─── FAQ item ─────────────────────────────────────────────────────────────── */
 
 const FaqItem = ({ q, a }: { q: string; a: string }) => {
@@ -776,7 +784,14 @@ const Reservation = () => {
     }
     const prev = meta.getAttribute('content');
     meta.setAttribute('content', SEO.description);
-    if (window.location.hash !== '#reserver') window.scrollTo(0, 0);
+    if (window.location.hash === '#reserver') openForm();
+    else window.scrollTo(0, 0);
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as Element).closest?.('a[href="#reserver"]')) return;
+      e.preventDefault();
+      openForm();
+    };
+    document.addEventListener('click', onClick);
     const sec = document.getElementById('reserver');
     let obs: IntersectionObserver | undefined;
     if (sec && 'IntersectionObserver' in window) {
@@ -789,6 +804,7 @@ const Reservation = () => {
       heroObs.observe(heroCta.current);
     }
     return () => {
+      document.removeEventListener('click', onClick);
       obs?.disconnect();
       heroObs?.disconnect();
       if (prevTitle !== SEO.title) document.title = prevTitle;
