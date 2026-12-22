@@ -12,13 +12,12 @@ import {
   ImageIcon,
   MapPin,
   Music,
-  Phone,
   Play,
   Sparkles,
   Users,
   Wind,
 } from 'lucide-react';
-import { DEPOSIT, FAQS, PHONE, PRESENTATION, SEO } from '../data/atelier';
+import { DEPOSIT, FAQS, PRESENTATION, SEO } from '../data/atelier';
 
 /* ════════════════════════════════════════════════════════════════════════════
    L'ATELIER BOUQUET BY ZETHNIKA · landing page (/reservation, /atelier-bouquet)
@@ -42,16 +41,14 @@ const C = {
 };
 
 const ATELIER = {
-  whatsapp: PHONE, // à modifier dans src/data/atelier.ts
-  whatsappDisplay: '+212 660 226 065',
   city: 'Casablanca',
   place: 'Maârif · Casablanca',
   // Laisser vide tant que la date n'est pas fixée : la page affiche alors les créneaux habituels.
   nextDate: '', // ex. « Samedi 10 janvier · 15h – 18h »
   seats: 10,
   deposit: DEPOSIT, // à modifier dans src/data/atelier.ts
-  // CRM Zethnika (Supabase « zethnika-crm », séparé de Create Workshop). Vider url/anonKey = désactivé,
-  // les demandes passent alors uniquement par WhatsApp.
+  // CRM Zethnika (Supabase « zethnika-crm », séparé de Create Workshop). Le formulaire est le seul
+  // canal de réservation : sans url/anonKey, aucune demande ne peut être envoyée.
   crm: {
     url: 'https://pbzuncwcfawoouwueyse.supabase.co',
     anonKey: 'sb_publishable_B0E-k9f6erqDbEXn5lskhA_5BTIbxc8', // clé publique (jamais la clé service_role)
@@ -144,8 +141,6 @@ const INCLUS = [
 
 /* ─── Helpers ──────────────────────────────────────────────────────────────── */
 
-const waLink = (text: string) => `https://wa.me/${ATELIER.whatsapp}?text=${encodeURIComponent(text)}`;
-const WA_DEFAULT = "Bonjour Zethnika, je souhaite réserver ma place à l'Atelier Bouquet 💐";
 
 declare global {
   interface Window {
@@ -395,12 +390,6 @@ const BookButton = ({ children = 'Réserver ma place', className = '' }: { child
   </a>
 );
 
-const WaIcon = ({ size = 18 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z" />
-  </svg>
-);
-
 /* ─── Booking form (multi-step, modelled on Create Workshop) ───────────────── */
 
 const Choice = ({ on, label, sub, onClick }: { on: boolean; label: string; sub?: string; onClick: () => void }) => (
@@ -466,6 +455,8 @@ const BookingForm = () => {
   });
   const [errors, setErrors] = useState<Partial<Record<keyof Answers, string>>>({});
   const [done, setDone] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState(false);
   const leadId = useRef<string | null>(null);
   const saved = useRef<Promise<boolean> | null>(null);
   const savedPhone = useRef('');
@@ -539,37 +530,33 @@ const BookingForm = () => {
     setTimeout(() => go(nextStep), 240);
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (step === 1) return next1();
     if (!v.acompte) {
       setErrors({ acompte: 'Choisissez une réponse.' });
       return;
     }
+    if (sending) return;
+    setSending(true);
+    setSendError(false);
     const notes = buildNotes(v, true, LAST);
-    syncNotes(v, true, LAST).then((ok) => {
-      if (ok || !crmOn()) return;
-      saveLead({ id: newLeadId(), nom: v.name, telephone: v.phone, ville: v.city, source: 'landing', atelier: ATELIER.crm.atelier, notes });
-    });
+    const send = syncNotes(v, true, LAST).then(
+      (ok) =>
+        ok ||
+        saveLead({ id: newLeadId(), nom: v.name, telephone: v.phone, ville: v.city, source: 'landing', atelier: ATELIER.crm.atelier, notes })
+    );
+    const timeout = new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 15000));
+    const ok = await Promise.race([send, timeout]);
+    setSending(false);
+    if (!ok) {
+      setSendError(true);
+      return;
+    }
     if (typeof window.fbq === 'function') window.fbq('track', 'Lead', { content_name: 'Atelier ' + ATELIER.crm.atelier });
     setDone(true);
     formRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   };
-
-  const waText = [
-    WA_DEFAULT,
-    '',
-    `• Nom : ${v.name}`,
-    `• Téléphone : ${v.phone}`,
-    `• Ville : ${v.city}`,
-    `• Formule : ${formuleLabel(v.formule)}`,
-    `• Créneau souhaité : ${v.creneau}`,
-    `• Contact : ${v.contact}`,
-    `• Acompte ${ATELIER.deposit} DH : ${v.acompte === 'oui' ? 'Oui, je réserve' : "J'aimerais plus d'infos"}`,
-    v.occasion ? `• Occasion : ${v.occasion}` : '',
-  ]
-    .filter((l, i) => i === 1 || l)
-    .join('\n');
 
   const inputCls =
     'w-full bg-white border px-5 py-4 text-[15px] font-light focus:outline-none transition-colors placeholder:text-[#696969]/70';
@@ -584,27 +571,14 @@ const BookingForm = () => {
         <p className="font-serif text-3xl mb-2" style={{ color: C.dark }}>
           Merci {v.name.split(' ')[0]} !
         </p>
-        <p className="text-sm font-light mb-6" style={{ color: C.gray }}>
-          Un petit mot de l'équipe Zethnika avant qu'on vous recontacte 💐
+        <p className="font-light" style={{ color: C.ink }}>
+          Votre demande est bien reçue. Nous vous recontactons rapidement au <bdi>{v.phone}</bdi> pour confirmer votre place 💐
         </p>
-        <div className="aspect-video w-full mb-7">
-          <Media kind="video" src={MEDIA.welcomeVideo} poster={MEDIA.welcomePoster} label="Mot de bienvenue" hint="Vidéo de 30 s, format 16:9" />
-        </div>
-        <p className="font-light mb-6" style={{ color: C.ink }}>
-          Dernière étape : envoyez votre demande sur WhatsApp. Nous vous répondons rapidement pour confirmer votre place.
-        </p>
-        <a
-          href={waLink(waText)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-3 w-full py-5 text-white text-sm tracking-[0.2em] uppercase btn-hover"
-          style={{ background: C.brown }}
-        >
-          <WaIcon /> Envoyer sur WhatsApp
-        </a>
-        <p className="mt-4 text-xs font-light" style={{ color: C.gray }}>
-          Ou écrivez-nous au {ATELIER.whatsappDisplay}
-        </p>
+        {MEDIA.welcomeVideo && (
+          <div className="aspect-video w-full mt-7">
+            <Media kind="video" src={MEDIA.welcomeVideo} poster={MEDIA.welcomePoster} label="Mot de bienvenue" />
+          </div>
+        )}
       </div>
     );
   }
@@ -658,7 +632,7 @@ const BookingForm = () => {
               Continuer <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
             </button>
             <p className="text-center text-xs font-light" style={{ color: C.gray }}>
-              Sans engagement · réponse rapide sur WhatsApp
+              Sans engagement · réponse rapide
             </p>
           </div>
         )}
@@ -744,12 +718,18 @@ const BookingForm = () => {
               className={`${inputCls} resize-none`}
               style={inputStyle()}
             />
+            {sendError && (
+              <p role="alert" className="mt-5 text-sm" style={{ color: '#c0392b' }}>
+                Votre demande n'a pas pu être envoyée. Vérifiez votre connexion et réessayez.
+              </p>
+            )}
             <button
               type="submit"
-              className="group w-full mt-5 inline-flex items-center justify-center gap-3 py-5 text-white text-sm tracking-[0.2em] uppercase btn-hover"
+              disabled={sending}
+              className="group w-full mt-5 inline-flex items-center justify-center gap-3 py-5 text-white text-sm tracking-[0.2em] uppercase btn-hover disabled:opacity-60"
               style={{ background: C.brown }}
             >
-              Réserver ma place <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+              {sending ? 'Envoi en cours…' : 'Réserver ma place'} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
             </button>
             <BackLink onClick={() => go(Math.max(1, step - 1))} />
           </div>
@@ -835,12 +815,10 @@ const Reservation = () => {
             <div className="mt-10 flex flex-col sm:flex-row gap-4">
               <BookButton />
               <a
-                href={waLink(WA_DEFAULT)}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="#video"
                 className="inline-flex items-center justify-center gap-3 px-10 py-4 border border-white/60 text-white text-sm tracking-[0.2em] uppercase hover:bg-white hover:text-[#8b6d4b] transition-colors"
               >
-                <WaIcon /> WhatsApp
+                <Play size={15} strokeWidth={1.6} /> Voir l'atelier
               </a>
             </div>
           </div>
@@ -848,7 +826,7 @@ const Reservation = () => {
       </section>
 
       {/* ── Video ──────────────────────────────────────────────────────── */}
-      <section className="px-6 md:px-12 lg:px-[170px] pt-14 pb-24 md:py-32" style={{ background: C.light }}>
+      <section id="video" className="px-6 md:px-12 lg:px-[170px] pt-14 pb-24 md:py-32 scroll-mt-24 md:scroll-mt-0" style={{ background: C.light }}>
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] gap-12 lg:gap-24 items-center">
           <div className="w-full max-w-[340px] md:max-w-[380px] lg:max-w-none mx-auto aspect-[9/16] overflow-hidden bg-black shadow-[0_30px_80px_rgba(66,61,63,0.18)]">
             <Media
@@ -987,7 +965,7 @@ const Reservation = () => {
           <Eyebrow>Réservation</Eyebrow>
           <h2 className="font-serif mt-5 mb-5" style={{ color: C.dark }}>Réservez votre place</h2>
           <p className="font-light" style={{ color: C.gray }}>
-            Remplissez le formulaire : nous vous confirmons votre place sur WhatsApp.
+            Remplissez le formulaire : nous vous recontactons pour confirmer votre place.
           </p>
         </div>
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 shadow-[0_30px_80px_rgba(66,61,63,0.12)]">
@@ -1027,15 +1005,6 @@ const Reservation = () => {
                   <span className="font-light text-white/80">{ATELIER.seats} personnes par atelier</span>
                 </div>
               </li>
-              <li className="flex gap-4">
-                <Phone size={20} strokeWidth={1.4} style={{ color: C.warm }} className="shrink-0 mt-0.5" />
-                <div>
-                  <b className="block font-medium text-sm uppercase tracking-[0.15em] mb-1">Une question ?</b>
-                  <a href={waLink(WA_DEFAULT)} target="_blank" rel="noopener noreferrer" className="font-light text-white/80 hover:text-white underline-offset-4 hover:underline">
-                    {ATELIER.whatsappDisplay}
-                  </a>
-                </div>
-              </li>
             </ul>
           </aside>
           <div className="order-first lg:order-none lg:col-span-3 px-6 py-8 md:p-12" style={{ background: C.white }}>
@@ -1051,17 +1020,9 @@ const Reservation = () => {
             <Eyebrow>FAQ</Eyebrow>
             <h2 className="font-serif mt-5 mb-6" style={{ color: C.dark }}>Vos questions</h2>
             <p className="font-light mb-8" style={{ color: C.gray }}>
-              Une autre question ? Écrivez-nous, on répond vite.
+              Tout est clair ? Remplissez le formulaire, on vous recontacte vite.
             </p>
-            <a
-              href={waLink(WA_DEFAULT)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 px-8 py-4 text-sm tracking-[0.2em] uppercase transition-colors hover:text-white hover:bg-[#8b6d4b]"
-              style={{ border: `1px solid ${C.brown}`, color: C.brown }}
-            >
-              <WaIcon /> WhatsApp
-            </a>
+            <BookButton>Réserver votre place</BookButton>
           </div>
           <div className="lg:col-span-2">
             {FAQS.map((f) => (
