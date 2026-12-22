@@ -6,7 +6,6 @@ import {
   Camera,
   Check,
   ChevronDown,
-  Clock,
   Coffee,
   Flower2,
   Heart,
@@ -829,13 +828,6 @@ const Reservation = () => {
     };
   }, []);
 
-  const facts = [
-    { icon: Clock, label: '3 heures' },
-    { icon: Flower2, label: 'Bouquet à emporter' },
-    { icon: Users, label: `${ATELIER.seats} places max.` },
-    { icon: MapPin, label: ATELIER.city },
-  ];
-
   return (
     <div style={{ background: C.white, color: C.ink }}>
       {/* ── Hero ───────────────────────────────────────────────────────── */}
@@ -851,7 +843,7 @@ const Reservation = () => {
           className="absolute inset-0"
           style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 40%, rgba(0,0,0,0.85) 100%)' }}
         />
-        <div className="relative w-full px-6 md:px-12 lg:px-[170px] pt-[180px] pb-16 md:pb-24">
+        <div className="relative w-full px-6 md:px-12 lg:px-[170px] pt-[180px] pb-28 md:pb-24">
           <div className="max-w-3xl">
             <Eyebrow light>L'Atelier Bouquet by Zethnika</Eyebrow>
             <h1 className="font-serif text-white text-5xl md:text-7xl lg:text-[5.5rem] leading-[0.98] mt-6 mb-6">
@@ -871,14 +863,6 @@ const Reservation = () => {
                 <WaIcon /> WhatsApp
               </a>
             </div>
-          </div>
-          <div className="mt-14 grid grid-cols-2 md:grid-cols-4 border-t border-white/20 max-w-4xl">
-            {facts.map(({ icon: Icon, label }) => (
-              <div key={label} className="flex items-center gap-3 pt-6 pr-4 text-white/90">
-                <Icon size={18} strokeWidth={1.4} style={{ color: C.warm }} />
-                <span className="text-sm font-light tracking-wide">{label}</span>
-              </div>
-            ))}
           </div>
         </div>
       </section>
