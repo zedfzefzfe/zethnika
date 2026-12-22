@@ -440,12 +440,12 @@ type Answers = {
   city: string;
   formule: string;
   creneau: string;
-  contact: string;
   acompte: string;
+  question: string;
   experience: string;
 };
 
-const LAST = 6;
+const LAST = 5;
 
 const BookingForm = () => {
   const [step, setStep] = useState(1);
@@ -455,8 +455,8 @@ const BookingForm = () => {
     city: '',
     formule: '',
     creneau: '',
-    contact: '',
     acompte: '',
+    question: '',
     experience: '',
   });
   const [errors, setErrors] = useState<Partial<Record<keyof Answers, string>>>({});
@@ -477,16 +477,16 @@ const BookingForm = () => {
     const parts: string[] = [];
     if (a.formule) parts.push('💐 ' + formuleLabel(a.formule));
     if (a.creneau) parts.push('📅 ' + a.creneau);
-    if (a.contact) parts.push('📞 ' + a.contact);
     if (a.acompte) parts.push(`Acompte ${ATELIER.deposit} DH : ` + (a.acompte === 'oui' ? 'Oui, je réserve' : "Veut plus d'infos"));
     const fix =
       savedPhone.current && a.phone.replace(/\D/g, '') !== savedPhone.current.replace(/\D/g, '')
         ? '\n📱 Numéro corrigé : ' + a.phone
         : '';
+    const question = a.acompte === 'infos' && a.question.trim() ? '\n❓ ' + a.question.trim() : '';
     const exp = a.experience.trim() ? '\n✍️ Déjà fait un atelier ? ' + a.experience.trim() : '';
-    if (!finished) return `⏸ Formulaire incomplet (étape ${atStep}/${LAST})` + (parts.length ? ' · ' + parts.join(' · ') : '') + fix + exp;
+    if (!finished) return `⏸ Formulaire incomplet (étape ${atStep}/${LAST})` + (parts.length ? ' · ' + parts.join(' · ') : '') + fix + question + exp;
     const hot = a.acompte === 'oui';
-    return (hot ? '🔥 ' : '') + parts.join(' · ') + fix + exp;
+    return (hot ? '🔥 ' : '') + parts.join(' · ') + fix + question + exp;
   };
 
   const syncNotes = (a: Answers, finished: boolean, atStep: number) => {
@@ -540,9 +540,9 @@ const BookingForm = () => {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (step === 1) return next1();
-    if (step === 5) {
-      if (v.experience.trim().length < 2) {
-        setErrors({ experience: 'Écrivez votre réponse, même un simple « non ».' });
+    if (step === 4) {
+      if (!v.acompte) {
+        setErrors({ acompte: 'Choisissez une réponse.' });
         return;
       }
       setErrors({});
@@ -550,8 +550,8 @@ const BookingForm = () => {
       return go(LAST);
     }
     if (step !== LAST) return;
-    if (!v.acompte) {
-      setErrors({ acompte: 'Choisissez une réponse.' });
+    if (v.experience.trim().length < 2) {
+      setErrors({ experience: 'Écrivez votre réponse, même un simple « non ».' });
       return;
     }
     if (sending) return;
@@ -589,7 +589,7 @@ const BookingForm = () => {
     `• Horaire : ${v.creneau}`,
     `• Déjà fait un atelier : ${v.experience.trim()}`,
     '',
-    v.acompte === 'oui' ? `Je souhaite réserver ma place avec l'acompte de ${ATELIER.deposit} DH.` : "J'aimerais plus d'informations.",
+    v.acompte === 'oui' ? `Je souhaite réserver ma place avec l'acompte de ${ATELIER.deposit} DH.` : `J'aimerais plus d'informations.${v.question.trim() ? ' Ma question : ' + v.question.trim() : ''}`,
   ].join('\n');
 
   if (done) {
@@ -713,52 +713,6 @@ const BookingForm = () => {
         {step === 4 && (
           <div>
             <Legend>
-              Êtes-vous joignable sur ce numéro ? <bdi style={{ color: C.brown }}>{v.phone}</bdi>
-            </Legend>
-            <div className="space-y-3">
-              {['Oui, par appel', 'Oui, sur WhatsApp', 'Les deux'].map((c) => (
-                <Choice key={c} on={v.contact === c} label={c} onClick={() => pick('contact', c, 5)} />
-              ))}
-            </div>
-            <button type="button" onClick={() => go(1)} className="mt-5 mr-6 text-sm font-light underline underline-offset-4" style={{ color: C.brown }}>
-              Modifier le numéro
-            </button>
-            <BackLink onClick={() => go(Math.max(1, step - 1))} />
-          </div>
-        )}
-
-        {step === 5 && (
-          <div>
-            <Legend>
-              <label htmlFor="bk-exp">Avez-vous déjà fait un atelier bougies ou une activité créative ?</label>
-            </Legend>
-            <textarea
-              id="bk-exp"
-              rows={3}
-              placeholder="Ex. : non, c'est ma première fois / oui, un atelier poterie…"
-              value={v.experience}
-              onChange={(e) => {
-                setV({ ...v, experience: e.target.value });
-                if (errors.experience) setErrors({ ...errors, experience: undefined });
-              }}
-              className={`${inputCls} resize-none`}
-              style={inputStyle(errors.experience)}
-            />
-            {errors.experience && <p className="text-xs mt-1.5" style={{ color: '#c0392b' }}>{errors.experience}</p>}
-            <button
-              type="submit"
-              className="group w-full mt-5 inline-flex items-center justify-center gap-3 py-5 text-white text-sm tracking-[0.2em] uppercase btn-hover"
-              style={{ background: C.brown }}
-            >
-              Continuer <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-            </button>
-            <BackLink onClick={() => go(Math.max(1, step - 1))} />
-          </div>
-        )}
-
-        {step === LAST && (
-          <div>
-            <Legend>
               {v.formule === 'duo'
                 ? "L'atelier duo est à 750 DH pour deux personnes."
                 : v.formule === 'groupe'
@@ -778,14 +732,61 @@ const BookingForm = () => {
                   on={v.acompte === val}
                   label={label}
                   onClick={() => {
+                    // « Oui » passe à la suite ; « plus d'informations » ouvre le champ question
+                    if (val === 'oui') return pick('acompte', val, LAST);
                     setV({ ...v, acompte: val });
-                    setErrors({ ...errors, acompte: undefined });
-                    syncNotes({ ...v, acompte: val }, false, LAST);
+                    setErrors({});
+                    syncNotes({ ...v, acompte: val }, false, 4);
                   }}
                 />
               ))}
               {errors.acompte && <p className="text-xs" style={{ color: '#c0392b' }}>{errors.acompte}</p>}
             </div>
+            {v.acompte === 'infos' && (
+              <div className="mt-5">
+                <label htmlFor="bk-question" className="block mb-2" style={{ color: C.dark }}>
+                  Quelle est votre question ? <span className="text-sm font-light" style={{ color: C.gray }}>(optionnel)</span>
+                </label>
+                <textarea
+                  id="bk-question"
+                  rows={3}
+                  placeholder="Ex. : le prix, la date, le lieu, comment ça se passe…"
+                  value={v.question}
+                  onChange={(e) => setV({ ...v, question: e.target.value })}
+                  className={`${inputCls} resize-none`}
+                  style={inputStyle()}
+                />
+              </div>
+            )}
+            <button
+              type="submit"
+              className="group w-full mt-5 inline-flex items-center justify-center gap-3 py-5 text-white text-sm tracking-[0.2em] uppercase btn-hover"
+              style={{ background: C.brown }}
+            >
+              Continuer <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+            </button>
+            <BackLink onClick={() => go(Math.max(1, step - 1))} />
+          </div>
+        )}
+
+        {step === LAST && (
+          <div>
+            <Legend>
+              <label htmlFor="bk-exp">Avez-vous déjà fait un atelier bougies ou une activité créative ?</label>
+            </Legend>
+            <textarea
+              id="bk-exp"
+              rows={3}
+              placeholder="Ex. : non, c'est ma première fois / oui, un atelier poterie…"
+              value={v.experience}
+              onChange={(e) => {
+                setV({ ...v, experience: e.target.value });
+                if (errors.experience) setErrors({ ...errors, experience: undefined });
+              }}
+              className={`${inputCls} resize-none`}
+              style={inputStyle(errors.experience)}
+            />
+            {errors.experience && <p className="text-xs mt-1.5" style={{ color: '#c0392b' }}>{errors.experience}</p>}
             {sendError && (
               <p role="alert" className="mt-5 text-sm" style={{ color: '#c0392b' }}>
                 Votre demande n'a pas pu être envoyée. Vérifiez votre connexion et réessayez.
@@ -797,7 +798,7 @@ const BookingForm = () => {
               className="group w-full mt-5 inline-flex items-center justify-center gap-3 py-5 text-white text-sm tracking-[0.2em] uppercase btn-hover disabled:opacity-60"
               style={{ background: C.brown }}
             >
-              {sending ? 'Envoi en cours…' : 'Réserver ma place'} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+              {sending ? 'Envoi en cours…' : v.acompte === 'infos' ? 'Envoyer ma demande' : 'Réserver ma place'} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
             </button>
             <BackLink onClick={() => go(Math.max(1, step - 1))} />
           </div>
