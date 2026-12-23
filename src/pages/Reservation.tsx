@@ -1046,7 +1046,7 @@ const Reservation = () => {
               </li>
             </ul>
             <div ref={heroCta} className="mt-7 md:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4">
-              <BookButton className="!px-6 sm:!px-10 !font-medium" />
+              <BookButton className="!px-6 sm:!px-10 !font-medium">Je réserve ma place</BookButton>
               <a
                 href="#video"
                 className="inline-flex items-center justify-center gap-3 px-10 py-4 border border-white/80 text-white text-sm font-medium tracking-[0.2em] uppercase hover:bg-white hover:text-[#8b6d4b] transition-colors"
