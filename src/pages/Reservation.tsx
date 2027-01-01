@@ -144,9 +144,11 @@ const FORMULES = [
 ];
 
 // [valeur enregistrée dans le CRM, texte affiché]
+// La date suit ATELIER.nextDate : elle part dans le message WhatsApp et dans le CRM.
+const JOUR_ATELIER = (ATELIER.nextDate || ATELIER.day).toLowerCase();
 const DISPO = [
-  [`Disponible le ${ATELIER.day}`, 'Oui, je suis disponible'],
-  [`Pas disponible le ${ATELIER.day}`, `Non, pas le ${ATELIER.day}`],
+  [`Disponible le ${JOUR_ATELIER}`, 'Oui, je suis disponible'],
+  [`Pas disponible le ${JOUR_ATELIER}`, `Non, pas le ${ATELIER.day}`],
 ] as const;
 
 const DEROULE = [
